@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>桌次查詢 · 張張有你</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Noto+Serif+TC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  @font-face {
+    font-family: 'SweiSpringCJKtc';
+    src: url('./fonts/SweiSpringCJKtc-Regular.woff2') format('woff2'),
+         url('./fonts/SweiSpringCJKtc-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  :root {
+    --ink: #2a241c;
+    --cream: #faf5ed;
+    --sage: #8fa882;
+    --terra: #b07850;
+    --muted: #7A6C5D;
+    --pencil: #EBE0CC;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    font-family: 'SweiSpringCJKtc', 'Noto Serif TC', 'Songti TC', serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+  }
+
+  .page {
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 56px 36px 64px;
+    min-height: 100vh;
+    position: relative;
+  }
+
+  .rail {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--pencil);
+    margin-bottom: 64px;
+  }
+
+  .rail-title {
+    font-family: 'SweiSpringCJKtc', 'Noto Serif TC', serif;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--muted);
+  }
+
+  .rail-date {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: 13px;
+    color: var(--terra);
+    letter-spacing: 0.12em;
+  }
+
+  .kicker {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-weight: 400;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.28em;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+
+  .hello {
+    font-size: 18px;
+    line-height: 2.1;
+    color: var(--ink);
+    letter-spacing: 0.1em;
+    margin-bottom: 56px;
+    max-width: 320px;
+  }
+
+  .field-wrap {
+    margin-bottom: 36px;
+  }
+
+  input[type="text"] {
+    width: 100%;
+    padding: 10px 0 14px;
+    border: none;
+    border-bottom: 1px solid var(--terra);
+    background: transparent;
+    font-family: 'SweiSpringCJKtc', 'Noto Serif TC', serif;
+    font-size: 20px;
+    letter-spacing: 0.12em;
+    color: var(--ink);
+    outline: none;
+    font-weight: 400;
+  }
+  input[type="text"]::placeholder {
+    color: var(--pencil);
+    font-weight: 400;
+  }
+  input[type="text"]:focus {
+    border-bottom-color: var(--ink);
+  }
+
+  .submit {
+    display: inline-block;
+    font-family: 'SweiSpringCJKtc', 'Noto Serif TC', serif;
+    font-size: 15px;
+    color: var(--sage);
+    background: none;
+    border: none;
+    cursor: pointer;
+    letter-spacing: 0.24em;
+    padding: 0;
+    font-weight: 400;
+  }
+  .submit:hover { color: #6e8a60; }
+  .submit:disabled { color: var(--muted); cursor: wait; }
+  .submit .arrow {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    margin-left: 6px;
+    letter-spacing: 0;
+  }
+
+  .loading {
+    margin-top: 48px;
+    display: none;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+  .loading.show { display: block; }
+
+  .answer {
+    margin-top: 72px;
+    padding-left: 24px;
+    border-left: 1px solid var(--terra);
+    display: none;
+  }
+  .answer.show { display: block; }
+
+  .answer-kicker {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 12px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--terra);
+    margin-bottom: 18px;
+  }
+
+  .a-prelude {
+    font-size: 15px;
+    line-height: 2;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    margin-bottom: 14px;
+  }
+
+  .a-table {
+    font-family: 'SweiSpringCJKtc', 'Noto Serif TC', serif;
+    font-size: 28px;
+    letter-spacing: 0.22em;
+    color: var(--ink);
+    line-height: 1.5;
+    margin-bottom: 20px;
+    font-weight: 400;
+  }
+
+  .a-seat {
+    font-size: 16px;
+    letter-spacing: 0.12em;
+    color: var(--ink);
+    line-height: 1.8;
+  }
+
+  .a-note {
+    margin-top: 44px;
+    padding-top: 20px;
+    border-top: 1px solid var(--pencil);
+    font-size: 13px;
+    line-height: 2;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+
+  .notfound {
+    margin-top: 72px;
+    padding-left: 24px;
+    border-left: 1px solid var(--pencil);
+    display: none;
+  }
+  .notfound.show { display: block; }
+
+  .notfound-kicker {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 12px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 18px;
+  }
+
+  .notfound p {
+    font-size: 15px;
+    line-height: 2;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    margin-bottom: 24px;
+  }
+
+  .notfound a {
+    font-family: 'SweiSpringCJKtc', 'Noto Serif TC', serif;
+    font-size: 15px;
+    color: var(--sage);
+    text-decoration: none;
+    letter-spacing: 0.24em;
+    border-bottom: 1px solid var(--sage);
+    padding-bottom: 3px;
+  }
+  .notfound a .arrow {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    margin-left: 4px;
+    letter-spacing: 0;
+  }
+
+  .signoff {
+    margin-top: 140px;
+    text-align: right;
+    padding-top: 28px;
+    border-top: 1px solid var(--pencil);
+  }
+  .signoff .names {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 17px;
+    color: var(--terra);
+    letter-spacing: 0.08em;
+    margin-bottom: 4px;
+  }
+  .signoff .meta {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 9px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="rail">
+    <div class="rail-title">張 張 有 你</div>
+    <div class="rail-date">12 · 27 · 2026</div>
+  </div>
+
+  <div class="kicker">Find Your Seat</div>
+
+  <div class="hello">
+    嗨，告訴我你的名字，<br>
+    我幫你找到當天的座位。
+  </div>
+
+  <div class="field-wrap">
+    <input id="name" type="text" placeholder="你的名字" autocomplete="off">
+  </div>
+
+  <button class="submit" id="submit-btn" onclick="lookup()">
+    查&nbsp;詢<span class="arrow">→</span>
+  </button>
+
+  <div class="loading" id="loading">查詢中 . . .</div>
+
+  <div class="answer" id="answer">
+    <div class="answer-kicker">Found you</div>
+    <div class="a-prelude" id="prelude"></div>
+    <div class="a-table" id="a-table"></div>
+    <div class="a-note">
+      當天從正門進巴洛克廳，<br>
+      現場有整體桌位圖可以對照 ✦
+    </div>
+  </div>
+
+  <div class="notfound" id="notfound">
+    <div class="notfound-kicker">Hmm —</div>
+    <p id="notfound-msg">
+      沒找到你的名字，<br>
+      可能是拼法不同，或我們這邊漏了你。
+    </p>
+    <a href="https://line.me/R/ti/p/@229hfvlc">
+      傳&nbsp;LINE&nbsp;讓我們看看<span class="arrow">→</span>
+    </a>
+  </div>
+
+  <div class="signoff">
+    <div class="names">Chang &amp; Chang</div>
+    <div class="meta">Taoyuan · 2026</div>
+  </div>
+
+</div>
+
+<script>
+// ⚠️ 請把下面這個 URL 換成你 Apps Script 部署後拿到的 Web App URL
+// 部署步驟見 DEPLOY.md
+const API_URL = 'https://script.google.com/macros/s/AKfycbzSMHwdxCHXeXVuXI0L0CRB4cjAHKT1ePD8OxlLRIrlSUllrCOVMlIlHTmSR2g6FDBp/exec';
+
+async function lookup() {
+  const input = document.getElementById('name').value.trim();
+  const answer = document.getElementById('answer');
+  const notFound = document.getElementById('notfound');
+  const loading = document.getElementById('loading');
+  const btn = document.getElementById('submit-btn');
+
+  answer.classList.remove('show');
+  notFound.classList.remove('show');
+
+  if (!input) return;
+
+  loading.classList.add('show');
+  btn.disabled = true;
+
+  try {
+    const url = API_URL + '?name=' + encodeURIComponent(input);
+    const res = await fetch(url);
+    const data = await res.json();
+
+    loading.classList.remove('show');
+    btn.disabled = false;
+
+    if (data.ok) {
+      renderAnswer(data);
+    } else {
+      renderNotFound(data.error);
+    }
+  } catch (err) {
+    loading.classList.remove('show');
+    btn.disabled = false;
+    renderNotFound('network_error');
+  }
+}
+
+function renderAnswer(data) {
+  document.getElementById('prelude').textContent =
+    `你是 ${data.name}，那天坐在`;
+
+  if (data.table) {
+    const tableLabel = data.tableName
+      ? `第 ${data.table} 桌 · ${data.tableName}`
+      : `第 ${data.table} 桌`;
+    document.getElementById('a-table').textContent = tableLabel;
+    document.getElementById('a-seat').textContent =
+      data.seat ? `座位 ${data.seat} 號`
+                : (data.note || '');
+  } else {
+    document.getElementById('a-table').textContent = data.note || '';
+    document.getElementById('a-seat').textContent = '';
+  }
+
+  document.getElementById('answer').classList.add('show');
+}
+
+function renderNotFound(errCode) {
+  const msg = errCode === 'network_error'
+    ? '網路好像不太通，再試一次？<br>或直接傳 LINE 給我們。'
+    : '沒找到你的名字，<br>可能是拼法不同，或我們這邊漏了你。';
+  document.getElementById('notfound-msg').innerHTML = msg;
+  document.getElementById('notfound').classList.add('show');
+}
+
+document.getElementById('name').addEventListener('keydown', e => {
+  if (e.key === 'Enter') lookup();
+});
+</script>
+</body>
+</html>
