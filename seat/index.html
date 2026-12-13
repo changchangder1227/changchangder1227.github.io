@@ -369,12 +369,8 @@ function renderAnswer(data) {
       ? `第 ${data.table} 桌 · ${data.tableName}`
       : `第 ${data.table} 桌`;
     document.getElementById('a-table').textContent = tableLabel;
-    document.getElementById('a-seat').textContent =
-      data.seat ? `座位 ${data.seat} 號`
-                : (data.note || '');
   } else {
     document.getElementById('a-table').textContent = data.note || '';
-    document.getElementById('a-seat').textContent = '';
   }
 
   document.getElementById('answer').classList.add('show');
