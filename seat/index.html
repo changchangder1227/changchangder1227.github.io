@@ -503,53 +503,59 @@ function lookup() {
   loading.classList.remove('slow-mode');
   btn.disabled = true;
 
-  // 用 JSONP 繞過 Apps Script 302 redirect 造成的 CORS 問題
-  const callbackName = 'jsonpCb_' + Math.random().toString(36).substr(2, 9);
-  const script = document.createElement('script');
+  // 用 fetch 取代 JSONP。
+  // 關鍵:script tag 會帶 cross-origin cookies,
+  //       賓客若有登入 Google,script.google.com 會嘗試
+  //       redirect 到 /u/N/ (使用者編號) → 常導致 503。
+  // fetch + credentials:'omit' 強制匿名 call,Apps Script 以 "Anyone" 身份回應。
+  // 回應仍是 JSONP 格式 (parseCb({...})),我們把外層 callback 名剝掉再 JSON.parse。
 
-  // 3 秒後若還沒回來,顯示「網路慢」提示
   const slowHintTimer = setTimeout(() => {
     loading.classList.add('slow-mode');
   }, 3000);
 
-  const timeout = setTimeout(() => {
-    cleanup();
-    loading.classList.remove('show');
-    loading.classList.remove('slow-mode');
-    btn.disabled = false;
-    renderNotFound('network_error');
-  }, 15000);
+  const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  const timeoutId = setTimeout(() => { if (controller) controller.abort(); }, 15000);
 
-  function cleanup() {
-    clearTimeout(timeout);
-    clearTimeout(slowHintTimer);
-    try { delete window[callbackName]; } catch (e) { window[callbackName] = null; }
-    if (script.parentNode) script.parentNode.removeChild(script);
-  }
-
-  window[callbackName] = function (data) {
-    cleanup();
-    loading.classList.remove('show');
-    loading.classList.remove('slow-mode');
-    btn.disabled = false;
-    if (data && data.ok) {
-      renderAnswer(data);
-    } else {
-      renderNotFound((data && data.error) || 'not_found');
-    }
-  };
-
-  script.src = API_URL
+  const url = API_URL
     + '?name=' + encodeURIComponent(input)
-    + '&callback=' + callbackName;
-  script.onerror = function () {
-    cleanup();
-    loading.classList.remove('show');
-    loading.classList.remove('slow-mode');
-    btn.disabled = false;
-    renderNotFound('network_error');
-  };
-  document.body.appendChild(script);
+    + '&callback=parseCb'
+    + '&_=' + Date.now();   // cache-buster
+
+  fetch(url, {
+    method: 'GET',
+    credentials: 'omit',    // ⭐️ 不送 cookie,避免 /u/N/ redirect 導致 503
+    signal: controller ? controller.signal : undefined
+  })
+    .then(r => r.text())
+    .then(text => {
+      clearTimeout(timeoutId);
+      clearTimeout(slowHintTimer);
+      loading.classList.remove('show');
+      loading.classList.remove('slow-mode');
+      btn.disabled = false;
+
+      // 從 JSONP wrapper 抽出 JSON:  parseCb({...})  →  {...}
+      const match = text.match(/^[\s\S]*?\(([\s\S]+)\)[\s;]*$/);
+      if (!match) { renderNotFound('network_error'); return; }
+      let data;
+      try { data = JSON.parse(match[1]); }
+      catch (e) { renderNotFound('network_error'); return; }
+
+      if (data && data.ok) {
+        renderAnswer(data);
+      } else {
+        renderNotFound((data && data.error) || 'not_found');
+      }
+    })
+    .catch(err => {
+      clearTimeout(timeoutId);
+      clearTimeout(slowHintTimer);
+      loading.classList.remove('show');
+      loading.classList.remove('slow-mode');
+      btn.disabled = false;
+      renderNotFound('network_error');
+    });
 }
 
 function renderAnswer(data) {
