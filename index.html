@@ -4,9 +4,11 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>弓弓長長 · Changs Getting Married · 12.27.2026</title>
+<meta name="robots" content="noindex, nofollow"/>
+<meta name="googlebot" content="noindex, nofollow"/>
+<title>張張有你 · Changs Getting Married · 12.27.2026</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@200;300;400&amp;family=Cormorant+Garamond:ital,wght@0,200;0,300;1,200;1,300&amp;family=Noto+Sans+TC:wght@200;300&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@200;300;400&amp;family=Cormorant+Garamond:ital,wght@0,200;0,300;1,200;1,300&amp;family=Noto+Sans+TC:wght@200;300&amp;family=Tenor+Sans&amp;display=swap" rel="stylesheet"/>
 <style>
 /* ══════════════════════════════════════════
    TOKENS
@@ -35,91 +37,207 @@ body {
 
 /* ══ CURSOR / CANVAS REMOVED FOR A CALMER EXPERIENCE ══ */
 
+/* ══ VoiceOver / Screen reader only ══ */
+.sr-only {
+  position:absolute; width:1px; height:1px;
+  padding:0; margin:-1px; overflow:hidden;
+  clip:rect(0,0,0,0); white-space:nowrap; border:0;
+}
+
+/* ══ HERO LOADER OVERLAY ══ */
+#hero-loader {
+  position:fixed; inset:0; z-index:9999;
+  background:var(--cream);
+  display:flex; align-items:center; justify-content:center;
+  opacity:1;
+  transition:opacity .8s ease .1s;
+  pointer-events:all;
+}
+#hero-loader.done {
+  opacity:0;
+  pointer-events:none;
+}
+#hero-loader svg {
+  width:32px; height:32px;
+  animation:loaderSpin 1.6s linear infinite;
+  opacity:.3;
+}
+@keyframes loaderSpin {
+  from { transform:rotate(0deg); }
+  to   { transform:rotate(360deg); }
+}
+
 /* ══ NAV ══ */
 nav {
   position:fixed; top:0; width:100%; z-index:500;
-  padding:18px 52px;
-  display:flex; justify-content:center; gap:48px;
+  padding:14px 52px;
+  display:flex; justify-content:center; gap:8px;
   transition:background .5s, opacity .4s;
 }
 nav.scrolled {
-  background:rgba(253,249,243,.9);
+  background:rgba(253,249,243,.92);
   backdrop-filter:blur(20px);
   border-bottom:1px solid rgba(212,169,106,.1);
 }
 nav a {
-  font-family:'Noto Sans TC', sans-serif;
-  font-size:10px; font-weight:300;
-  letter-spacing:.3em; color:rgba(110,99,88,.7);
+  font-family:'Tenor Sans', 'Noto Sans TC', sans-serif;
+  font-size:10px; font-weight:400;
+  letter-spacing:.24em; color:rgba(110,99,88,.8);
   text-decoration:none; text-transform:uppercase;
-  transition:color .3s;
+  padding:8px 18px;
+  border:1px solid rgba(180,150,100,.22);
+  border-radius:100px;
+  background:rgba(253,249,243,.55);
+  backdrop-filter:blur(8px);
+  transition:all .3s;
 }
-nav a:hover { color:var(--terra); }
+nav a:hover { color:var(--terra); border-color:rgba(176,120,80,.45); background:rgba(253,249,243,.85); }
 
 /* ══════════════════════════════════════════
    HERO  — 強化版
 ══════════════════════════════════════════ */
 #hero {
   position:relative; height:100vh; overflow:hidden;
-  display:flex; align-items:center; justify-content:center;
+  background:#faf5ed;
 }
 
-/* full-bleed main visual — slower, more poetic breath */
-.hero-img {
+/* ── Layer 1: 純背景 (bg) ── */
+.hero-bg {
   position:absolute; inset:0; z-index:1;
   width:100%; height:100%;
-  object-fit:cover; object-position:center top;
-  transform-origin:center center;
-  animation:heroBreath 20s ease-in-out infinite;
+  object-fit:cover; object-position:center center;
   will-change:transform;
+  opacity:0;
+  transition:opacity 1s ease;
+}
+.hero-bg.loaded {
+  opacity:1;
+  animation:heroBreath 22s ease-in-out 1s infinite;
 }
 @keyframes heroBreath {
-  0%,100% { transform:scale(1.00) translateY(0px); }
-  50%      { transform:scale(1.02) translateY(-3px); }
+  0%,100% { transform:scale(1.00); }
+  50%      { transform:scale(1.025) translateY(-4px); }
 }
 
-/* warm overlay — bottom fade stronger for text legibility */
-.hero-overlay {
-  position:absolute; inset:0; z-index:2;
-  background:
-    linear-gradient(to bottom,
-      rgba(253,249,243,.10) 0%,
-      rgba(253,249,243,.02) 35%,
-      rgba(253,249,243,.45) 72%,
-      rgba(253,249,243,.94) 100%);
+/* ── Layer 2: 愛心 (heart) — 上方居中，浮動 ── */
+.hero-heart {
+  position:absolute; z-index:6;
+  top:clamp(18px,4vh,44px); left:50%; transform:translateX(-50%);
+  width:clamp(110px,14vw,180px); height:auto;
+  opacity:.38;
+  filter:sepia(.2) saturate(.5) brightness(1.15);
+  animation:heartFloat 6s ease-in-out infinite;
+  pointer-events:none;
+}
+@keyframes heartFloat {
+  0%,100% { transform:translateX(-50%) translateY(0px); }
+  50%      { transform:translateX(-50%) translateY(-8px); }
 }
 
-/* floating petals over hero */
+/* ── Layer 3: 人物 (couple) — 中下居中 ── */
+.hero-couple {
+  position:absolute; z-index:3;
+  bottom:0; left:50%; transform:translateX(-50%) translateY(30px);
+  height:clamp(58vh,69vh,78vh); width:auto;
+  pointer-events:none;
+  transform-origin:bottom center;
+  opacity:0;
+  transition:opacity 1s ease, transform 1s cubic-bezier(.22,1,.36,1);
+}
+.hero-couple.loaded {
+  opacity:1;
+  transform:translateX(-50%) translateY(0);
+}
+@keyframes coupleIn {
+  from { opacity:0; transform:translateX(-50%) translateY(30px); }
+  to   { opacity:1; transform:translateX(-50%) translateY(0); }
+}
+
+/* ── Layer 3.5: 人物下半部白化漸層 ── */
+.hero-couple-fade {
+  position:absolute; z-index:4; pointer-events:none;
+  bottom:0; left:50%; transform:translateX(-50%);
+  width:clamp(300px,40vw,600px);
+  height:clamp(28vh,36vh,42vh);
+  background:linear-gradient(to bottom,
+    rgba(250,245,237,0)    0%,
+    rgba(250,245,237,.15) 30%,
+    rgba(250,245,237,.55) 60%,
+    rgba(250,245,237,.88) 82%,
+    rgba(250,245,237,1)  100%);
+}
+
+/* ── Layer 4: 底部漸層遮罩 — 讓文字區乾淨 ── */
+.hero-fade {
+  position:absolute; z-index:4; pointer-events:none;
+  bottom:0; left:0; right:0; height:35%;
+  background:linear-gradient(to bottom,
+    rgba(250,245,237,0)   0%,
+    rgba(250,245,237,.22) 22%,
+    rgba(250,245,237,.60) 44%,
+    rgba(250,245,237,.90) 64%,
+    rgba(250,245,237,1)   100%);
+}
+
+/* ── Layer 5: 花瓣 ── */
 .hero-petals {
-  position:absolute; inset:0; z-index:3; pointer-events:none; overflow:hidden; opacity:.45;
+  position:absolute; inset:0; z-index:5; pointer-events:none; overflow:hidden; opacity:.40;
 }
 .petal {
   position:absolute; border-radius:50% 0 50% 0;
   opacity:0; animation:petalDrift linear infinite;
 }
 @keyframes petalDrift {
-  0%   { transform:translateY(-30px) rotate(0deg) translateX(0px);   opacity:0; }
+  0%   { transform:translateY(-30px) rotate(0deg) translateX(0px); opacity:0; }
   10%  { opacity:.35; }
   88%  { opacity:.12; }
   100% { transform:translateY(105vh) rotate(380deg) translateX(40px); opacity:0; }
 }
 
-/* text block — stagger reveal */
-.hero-text {
-  position:absolute; z-index:4;
-  bottom:9vh; left:0; right:0;
+/* ── Layer 6: Logo 頂部正中 ── */
+.hero-logo {
+  position:absolute; z-index:7;
+  top:clamp(68px,10vh,96px); left:0; right:0;
   text-align:center;
+  display:flex; flex-direction:column; align-items:center; gap:6px;
+  opacity:0; animation:heroItemIn .9s ease-out .25s both;
+}
+.hero-logo img {
+  height:clamp(56px,7vw,88px); width:auto;
+  opacity:.92;
+}
+.hero-logo-sub { display:none; }
+.hero-top-text {
+  display:flex; flex-direction:column; align-items:center; gap:2px;
+}
+
+/* ── Layer 7: 文字底部 ── */
+.hero-text {
+  position:absolute; z-index:8;
+  bottom:clamp(8vh,10vh,12vh); left:0; right:0;
+  text-align:center;
+}
+.hero-top-text {
+  display:flex; flex-direction:column; align-items:center; gap:3px;
+}
+.hero-changs {
+  display:block;
+  font-family:'Tenor Sans', sans-serif;
+  font-size:clamp(11px,0.9vw,13px); font-weight:400;
+  letter-spacing:.42em; color:rgba(140,85,35,.85);
+  text-transform:uppercase;
+  text-shadow: 0 0 14px rgba(250,245,237,.75), 0 0 28px rgba(250,245,237,.5);
+  animation-delay:.55s !important;
 }
 .hero-text > * {
   opacity:0;
   animation:heroItemIn .9s ease-in-out both;
 }
-.hero-eyebrow    { animation-delay:.5s !important; }
-.hero-names      { animation-delay:.75s !important; }
-.hero-divider    { animation-delay:1.0s !important; }
-.hero-date       { animation-delay:1.2s !important; }
-.hero-venue      { animation-delay:1.35s !important; }
-.hero-cta        { animation-delay:1.5s !important; }
+.hero-names      { animation-delay:.5s !important; }
+.hero-divider    { animation-delay:.75s !important; }
+.hero-date       { animation-delay:1.0s !important; }
+.hero-venue      { animation-delay:1.2s !important; }
+.hero-cta        { animation-delay:1.4s !important; }
 
 @keyframes heroItemIn {
   from { opacity:0; transform:translateY(18px); }
@@ -127,9 +245,11 @@ nav a:hover { color:var(--terra); }
 }
 
 .hero-eyebrow {
-  font-family:'Cormorant Garamond', serif;
-  font-size:11px; letter-spacing:.55em; color:rgba(180,120,80,.8);
-  text-transform:uppercase; display:block; margin-bottom:14px;
+  font-family:'Noto Sans TC', sans-serif;
+  font-size:clamp(10px,0.8vw,11px); font-weight:200;
+  letter-spacing:.5em; color:rgba(120,70,30,.8);
+  text-transform:uppercase; display:block;
+  text-shadow: 0 0 14px rgba(250,245,237,.75), 0 0 28px rgba(250,245,237,.5);
 }
 .hero-title-zh {
   font-family:'Noto Serif TC', serif;
@@ -139,58 +259,74 @@ nav a:hover { color:var(--terra); }
 }
 .hero-names {
   font-family:'Cormorant Garamond', serif;
-  font-size:clamp(36px,6.5vw,72px);
-  font-weight:200; letter-spacing:.14em; color:var(--ink);
-  line-height:1.15;
+  font-size:clamp(28px,3.0vw,40px);
+  font-weight:200; letter-spacing:.18em; color:var(--ink);
+  line-height:1.2;
+  text-shadow: 0 0 24px rgba(250,245,237,.85), 0 0 48px rgba(250,245,237,.6);
 }
-.hero-amp { font-style:italic; color:var(--terra); margin:0 .3em; }
+.hero-amp { font-style:italic; color:var(--terra); margin:0 .2em; }
 
 .hero-divider {
   display:flex; align-items:center; justify-content:center;
-  gap:12px; margin:18px auto;
+  gap:14px; margin:24px auto 22px;
 }
-.hero-divider-line { width:52px; height:.5px; background:rgba(200,150,96,.4); }
-.hero-divider-dot  { width:4px; height:4px; border-radius:50%; background:rgba(200,150,96,.5); }
+.hero-divider-line { width:80px; height:.5px; background:rgba(200,150,96,.45); }
+.hero-divider-dot  { width:4px; height:4px; border-radius:50%; background:rgba(200,150,96,.55); }
 
 .hero-date {
-  font-family:'Cormorant Garamond', serif;
-  font-size:clamp(15px,2vw,22px); font-weight:200;
-  letter-spacing:.18em; color:var(--ink);
-  margin-bottom:5px;
+  font-family:'Tenor Sans', sans-serif;
+  font-size:clamp(14px,1.2vw,17px); font-weight:400;
+  letter-spacing:.22em; color:var(--ink);
+  text-transform:uppercase;
+  margin-bottom:8px;
+  text-shadow: 0 0 14px rgba(250,245,237,.7);
 }
 .hero-venue {
   font-family:'Noto Sans TC', sans-serif;
-  font-size:10px; font-weight:200;
-  letter-spacing:.26em; color:var(--muted); text-transform:uppercase;
-  margin-bottom:28px;
+  font-size:clamp(11px,0.85vw,13px); font-weight:200;
+  letter-spacing:.32em; color:var(--muted);
+  margin-bottom:32px;
 }
 .hero-cta {
-  display:inline-block; padding:11px 42px;
-  border:1px solid rgba(176,120,80,.38); color:var(--terra);
-  font-family:'Noto Sans TC', sans-serif;
-  font-size:10px; font-weight:300;
-  letter-spacing:.24em; text-decoration:none; text-transform:uppercase;
-  transition:all .5s; background:rgba(253,249,243,.45);
+  display:inline-block; padding:13px 42px;
+  border:1px solid rgba(176,120,80,.4); color:var(--terra);
+  font-family:'Noto Serif TC', serif;
+  font-size:clamp(11px,0.9vw,13px); font-weight:300;
+  letter-spacing:.36em; text-decoration:none;
+  transition:all .35s; background:rgba(253,249,243,.45);
   backdrop-filter:blur(6px);
 }
 .hero-cta:hover { background:var(--terra); color:#fff; border-color:var(--terra); }
 
-/* scroll cue */
+/* scroll cue — 掛在 hero-text 下方，不撐高 hero-text */
 .scroll-cue {
-  position:absolute; bottom:28px; left:50%; transform:translateX(-50%);
-  z-index:5; display:flex; flex-direction:column; align-items:center; gap:6px;
-  opacity:0; animation:heroItemIn 1s ease 2.2s both;
+  position:absolute;
+  bottom: -68px;
+  left:50%; transform:translateX(-50%);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+  z-index:5;
+  opacity:0; animation:heroItemIn 1s ease 2.6s both;
+  text-decoration:none; cursor:pointer;
+  padding:6px 12px;
+  transition: opacity .4s ease;
+  white-space: nowrap;
 }
-.scroll-cue span {
+.scroll-cue:hover { opacity:.85 !important; }
+.scroll-cue span:first-child {
   font-family:'Noto Sans TC', sans-serif;
-  font-size:8px; letter-spacing:.35em; color:rgba(110,99,88,.5); text-transform:uppercase;
+  font-size:10px; letter-spacing:.32em; color:rgba(110,99,88,.55);
+  font-weight:300;
 }
 .scroll-line {
-  width:.5px; height:38px;
+  display:block;
+  width:.5px; height:34px;
   background:linear-gradient(to bottom, rgba(200,150,96,.5), transparent);
   animation:breatheLine 2.8s ease-in-out infinite;
 }
-@keyframes breatheLine { 0%,100%{opacity:1;transform:scaleY(1)} 50%{opacity:.2;transform:scaleY(.7)} }
+@keyframes breatheLine { 0%,100%{opacity:1;transform:scaleY(1)} 50%{opacity:.25;transform:scaleY(.65)} }
 
 /* ══════════════════════════════════════════
    SCENE SYSTEM
@@ -231,15 +367,20 @@ nav a:hover { color:var(--terra); }
 /* year stamp */
 .scene-year {
   font-family:'Cormorant Garamond', serif;
-  font-size:clamp(72px,14vw,150px); font-weight:200;
-  color:rgba(228,206,170,.38); line-height:1;
-  display:block; margin-bottom:-.4em;
+  font-style: italic;
+  font-size:clamp(34px, 4.2vw, 52px); font-weight:200;
+  color:rgba(176,120,80,.5); line-height:1;
+  display:block;
+  letter-spacing: .04em;
+  margin-bottom: .8rem;
+  padding-bottom: .8rem;
+  border-bottom: .5px solid rgba(212,169,106,.28);
   user-select:none;
 }
 .scene-tag {
   font-family:'Noto Sans TC', sans-serif;
   font-size:9.5px; font-weight:200;
-  letter-spacing:.44em; color:var(--warm); text-transform:uppercase;
+  letter-spacing:.42em; color:var(--warm); text-transform:uppercase;
   display:block; margin-bottom:1.1rem;
 }
 .scene-title {
@@ -259,25 +400,12 @@ nav a:hover { color:var(--terra); }
   font-size:14px; color:var(--dust); letter-spacing:.07em;
 }
 
-/* atmosphere strip */
-.atm {
-  display:block; width:40px; height:2px;
-  border-radius:2px; margin-bottom:1.2rem; opacity:.7;
-}
-.atm-camp  { background:linear-gradient(to right,#a8c098,#e8c48a); }
-.atm-ntu   { background:linear-gradient(to right,#8fa882,#c4d4bc); }
-.atm-lib   { background:linear-gradient(to right,#c9a96a,#e8d5a8); }
-.atm-bball { background:linear-gradient(to right,#d4956a,#e8c48a); }
-.atm-us    { background:linear-gradient(to right,#8ab4c4,#b4ccd4); }
-.atm-now   { background:linear-gradient(to right,#c89660,#e4ceaa); }
-
 /* layout variants */
 .scene-left  .scene-inner { margin-right:auto; text-align:left; }
 .scene-right .scene-inner { margin-left:auto;  text-align:right; }
 .scene-right .scene-body  { margin-left:auto; }
 .scene-center .scene-inner { margin:auto; text-align:center; }
 .scene-center .scene-body { margin:auto; }
-.scene-center .atm { margin:0 auto 1.2rem; }
 
 /* parallax wrappers per scene */
 .parallax-bg {
@@ -300,11 +428,17 @@ nav a:hover { color:var(--terra); }
 .scene-media-frame {
   position:relative;
   width:100%;
-  aspect-ratio: 16 / 10;
-  border-radius:20px;
+  padding-bottom:62.5%; /* 16:10 — Safari fix */
+  height:0;
+  border-radius:4px;
   overflow:hidden;
-  border:1px solid rgba(180,160,130,.22);
-  box-shadow:0 10px 30px rgba(42,36,28,.06);
+  isolation:isolate;
+  border: none;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.6),
+    0 1px 2px rgba(42,36,28,.06),
+    0 8px 22px rgba(42,36,28,.08),
+    0 22px 44px rgba(42,36,28,.05);
   background:rgba(255,252,246,.45);
   backdrop-filter:blur(8px);
 }
@@ -314,12 +448,13 @@ nav a:hover { color:var(--terra); }
   pointer-events:none;
 }
 .scene-media-img, .scene-photo-item img {
+  position:absolute; inset:0;
   width:100%; height:100%; object-fit:cover; display:block;
 }
 img[src*="first_weijer.jpg"] {
   object-position: top center;
 }
-.scene-media-img { opacity:.82; filter:sepia(.08) saturate(.88) brightness(.95); }
+.scene-media-img { opacity:1; filter:saturate(.94) brightness(.98); }
 .scene-media-placeholder {
   width:100%; height:100%; display:flex; align-items:center; justify-content:center;
   flex-direction:column; gap:10px; color:var(--dust);
@@ -334,10 +469,29 @@ img[src*="first_weijer.jpg"] {
 }
 .scene-photo-stack { position:relative; width:100%; height:100%; }
 .scene-photo-item { position:absolute; inset:0; opacity:0; transition:opacity .6s ease; }
-.scene-photo-item.active { opacity:.82; }
+.scene-photo-item.active { opacity:1; }
 @media(max-width:900px){
-  .scene-grid, .scene-right .scene-grid { grid-template-columns:1fr; gap:28px; }
+  .scene-grid, .scene-right .scene-grid { grid-template-columns:1fr; gap:36px; }
   .scene-left .scene-media, .scene-right .scene-media { order:-1; }
+}
+
+/* ══════════════════════════════════════════
+   STORY INTRO
+══════════════════════════════════════════ */
+.story-intro {
+  text-align:center;
+  padding:140px 40px 100px;
+  max-width:680px;
+  margin:0 auto;
+}
+.story-intro-body {
+  margin-top:36px;
+  font-size:14.5px; color:var(--muted);
+  line-height:2.2; letter-spacing:.04em;
+}
+@media(max-width:680px){
+  .story-intro { padding:96px 24px 64px; }
+  .story-intro-body { font-size:13.5px; margin-top:28px; }
 }
 
 /* ══════════════════════════════════════════
@@ -345,27 +499,48 @@ img[src*="first_weijer.jpg"] {
 ══════════════════════════════════════════ */
 #present {
   position:relative; z-index:10;
-  padding:160px 40px 140px;
+  padding:140px 40px 120px;
   text-align:center;
+  overflow: hidden;
+}
+.present-heart-stamp {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -54%);
+  width: clamp(280px, 38vw, 460px);
+  height: auto;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  filter: blur(.3px);
+  transition: opacity 2.6s cubic-bezier(.16,1,.3,1) .4s;
+}
+.present-reveal.visible ~ .present-heart-stamp,
+#present .present-heart-stamp { /* 確保 reveal 後可見 */ }
+#present.visible .present-heart-stamp { opacity: .22; }
+#present .scene-inner { position: relative; z-index: 2; }
+@media(max-width:680px){
+  .present-heart-stamp { width: clamp(220px, 70vw, 320px); }
 }
 /* 大數字「十」單獨慢速淡入 */
 .present-num {
   font-family:'Cormorant Garamond', serif;
-  font-size:clamp(80px,18vw,200px); font-weight:200;
-  color:rgba(228,206,170,.22); line-height:1; display:block;
+  font-size:clamp(72px,16vw,180px); font-weight:200;
+  color:var(--terra); line-height:1; display:block;
   user-select:none;
+  margin-bottom: -.2em;
   opacity:0; transform:scale(.94);
   transition: opacity 2.2s cubic-bezier(.16,1,.3,1), transform 2.4s cubic-bezier(.16,1,.3,1);
 }
 .present-reveal.visible .present-num {
-  opacity:1; transform:scale(1);
+  opacity:.55; transform:scale(1);
   transition-delay: 0s;
 }
 /* label */
 .present-label {
-  font-family:'Noto Sans TC', sans-serif;
-  font-size:9.5px; font-weight:200;
-  letter-spacing:.46em; color:var(--warm); text-transform:uppercase;
+  font-family:'Tenor Sans', sans-serif;
+  font-size:10.5px; font-weight:400;
+  letter-spacing:.42em; color:var(--warm); text-transform:uppercase;
   display:block; margin-bottom:2.4rem;
   opacity:0; transform:translateY(12px);
   transition: opacity 1s ease, transform 1s ease;
@@ -407,6 +582,8 @@ img[src*="first_weijer.jpg"] {
   display:grid; grid-template-columns:1fr 1fr; gap:24px;
   margin-top:52px;
 }
+.info-grid .info-card:first-child { grid-column:1 / -1; }
+.info-grid .info-card { max-width:none; }
 .info-card {
   background:rgba(255,252,246,.7);
   border:1px solid rgba(212,169,106,.16);
@@ -420,7 +597,7 @@ img[src*="first_weijer.jpg"] {
 .info-tag {
   font-family:'Noto Sans TC', sans-serif;
   font-size:9.5px; font-weight:200;
-  letter-spacing:.36em; color:var(--warm); text-transform:uppercase;
+  letter-spacing:.32em; color:var(--warm); text-transform:uppercase;
   display:block; margin-bottom:14px;
 }
 .info-name { font-size:17px; font-weight:400; letter-spacing:.07em; margin-bottom:18px; line-height:1.4; }
@@ -440,22 +617,43 @@ img[src*="first_weijer.jpg"] {
 }
 .map-link:hover { opacity:.65; }
 
+.sched-date {
+  text-align:center;
+  margin-bottom: 32px;
+  padding-bottom: 24px;
+  border-bottom: .5px solid rgba(228,206,170,.4);
+}
+.sched-date-day {
+  display: block;
+  font-family:'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: clamp(14px, 1.3vw, 17px); font-weight: 300;
+  letter-spacing: .42em; color: var(--warm);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.sched-date-full {
+  display: block;
+  font-family:'Cormorant Garamond', serif;
+  font-size: clamp(22px, 2.2vw, 28px); font-weight: 200;
+  letter-spacing: .14em; color: var(--ink);
+  line-height: 1.2;
+}
 /* schedule */
 .sched-track { max-width:520px; margin:0 auto; position:relative; }
-.sched-track::before {
-  content:''; position:absolute; left:84px; top:0; bottom:0; width:.5px;
-  background:linear-gradient(to bottom,transparent,rgba(212,169,106,.22) 10%,rgba(212,169,106,.22) 90%,transparent);
-}
 .sched-row {
   display:grid; grid-template-columns:112px 1fr;
   gap:20px; padding:20px 0; align-items:start;
 }
-.sched-row + .sched-row { border-top:1px solid rgba(228,206,170,.35); }
+.sched-row.has-divider { border-top:1px solid rgba(228,206,170,.35); }
 .sched-t { text-align:right; padding-right:20px; position:relative; }
 .sched-t::after {
-  content:''; position:absolute; right:-5px; top:7px;
-  width:8px; height:8px; border-radius:50%;
-  background:var(--off); border:1.5px solid var(--warm);
+  content:''; position:absolute; right:-7px; top:6px;
+  width:11px; height:11px;
+  background-color: var(--warm);
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 21s-7.5-4.5-9.5-9.5C1 7.5 4 4 7.5 4c2 0 3.5 1 4.5 2.5C13 5 14.5 4 16.5 4 20 4 23 7.5 21.5 11.5 19.5 16.5 12 21 12 21z' fill='black'/></svg>") no-repeat center / contain;
+          mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 21s-7.5-4.5-9.5-9.5C1 7.5 4 4 7.5 4c2 0 3.5 1 4.5 2.5C13 5 14.5 4 16.5 4 20 4 23 7.5 21.5 11.5 19.5 16.5 12 21 12 21z' fill='black'/></svg>") no-repeat center / contain;
+  opacity: .55;
 }
 .time-big { font-family:'Cormorant Garamond',serif; font-size:20px; color:var(--warm); letter-spacing:.04em; }
 .time-sm  { font-size:9.5px; letter-spacing:.16em; color:var(--dust); text-transform:uppercase; }
@@ -471,14 +669,15 @@ img[src*="first_weijer.jpg"] {
 }
 .rsvp-card {
   max-width:580px; margin:0 auto;
-  background:rgba(255,252,246,.82);
-  border:1px solid rgba(212,169,106,.16);
+  background:rgba(255,252,246,.4);
+  border:none;
   padding:48px 44px; position:relative;
-  backdrop-filter:blur(16px);
+  backdrop-filter:blur(8px);
 }
 .rsvp-card::before {
-  content:''; position:absolute; top:0;left:0;right:0; height:1.5px;
-  background:linear-gradient(to right,transparent,var(--warm),var(--sage),var(--warm),transparent);
+  content:''; position:absolute; top:0; left:50%; transform:translateX(-50%);
+  width: 80px; height:.5px;
+  background:linear-gradient(to right,transparent,var(--warm),transparent);
 }
 .f-grp { margin-bottom:22px; }
 .f-label {
@@ -488,12 +687,45 @@ img[src*="first_weijer.jpg"] {
 }
 .f-req { color:var(--terra); margin-left:2px; }
 .f-input {
-  width:100%; padding:11px 13px;
-  border:1px solid rgba(212,169,106,.24); background:rgba(253,249,243,.7);
-  font-family:'Noto Serif TC',serif; font-size:13.5px; color:var(--ink);
-  outline:none; transition:border-color .25s, box-shadow .25s;
+  width:100%; padding:10px 2px;
+  border: none;
+  border-bottom:1px solid rgba(212,169,106,.32);
+  background: transparent;
+  font-family:'Noto Serif TC',serif; font-size:14px; color:var(--ink);
+  outline:none; transition: border-color .25s, background .25s;
+  border-radius: 0;
 }
-.f-input:focus { border-color:var(--warm); box-shadow:0 0 0 3px rgba(200,150,96,.1); }
+.f-input:focus {
+  border-bottom-color: var(--warm);
+  background: rgba(245,237,216,.25);
+}
+.f-input.error {
+  border-bottom-color:#c0392b;
+  background: rgba(192,57,43,.04);
+}
+/* textarea 例外，保留邊框讓人知道可以拖拉 */
+textarea.f-input {
+  border: 1px solid rgba(212,169,106,.24);
+  background: rgba(253,249,243,.5);
+  padding: 12px 14px;
+  border-radius: 2px;
+}
+textarea.f-input:focus {
+  border-color: var(--warm);
+  background: rgba(245,237,216,.3);
+}
+.field-error {
+  display:none; margin-top:6px;
+  font-family:'Noto Sans TC',sans-serif;
+  font-size:11px; color:#c0392b; letter-spacing:.04em;
+}
+.field-error.show { display:block; }
+.choice-group-error {
+  display:none; margin-top:6px;
+  font-family:'Noto Sans TC',sans-serif;
+  font-size:11px; color:#c0392b; letter-spacing:.04em;
+}
+.choice-group-error.show { display:block; }
 .f-grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
 
 .choice-grid { display:grid; gap:7px; }
@@ -576,12 +808,81 @@ img[src*="first_weijer.jpg"] {
 .success-msg h3 { font-size:20px; font-weight:300; letter-spacing:.1em; margin-bottom:9px; }
 .success-msg p  { font-size:13px; color:var(--muted); line-height:1.9; letter-spacing:.04em; }
 
+/* ─── RSVP CLOSED（報名已截止）──────────── */
+.rsvp-closed {
+  text-align: center;
+  padding: 72px 44px 68px;
+}
+.rsvp-closed .success-ring {
+  margin-bottom: 28px;
+}
+.closed-title {
+  font-family: 'SweiSpringCJKtc-Regular', 'Noto Serif TC', serif;
+  font-size: clamp(20px, 2.2vw, 24px);
+  font-weight: 400;
+  letter-spacing: .12em;
+  color: var(--ink);
+  line-height: 1.5;
+  margin-bottom: 22px;
+}
+.closed-body {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 2.1;
+  letter-spacing: .06em;
+  max-width: 360px;
+  margin: 0 auto;
+}
+.closed-divider {
+  width: 60px;
+  height: .5px;
+  background: var(--pencil, rgba(28,24,21,.18));
+  margin: 36px auto 32px;
+}
+.closed-contact {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.closed-contact-label {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-size: 11px;
+  letter-spacing: .42em;
+  text-transform: uppercase;
+  color: var(--warm, #c89660);
+}
+.closed-contact-link {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 16px;
+  letter-spacing: .05em;
+  color: var(--terra);
+  text-decoration: none;
+  border-bottom: .5px solid var(--terra);
+  padding-bottom: 2px;
+  transition: opacity .25s ease;
+}
+.closed-contact-link:hover { opacity: .7; }
+.closed-contact-note {
+  font-size: 12px;
+  color: var(--dust);
+  letter-spacing: .08em;
+  margin-top: 6px;
+}
+@media (max-width: 680px) {
+  .rsvp-closed { padding: 56px 28px 52px; }
+  .closed-title { font-size: 18px; letter-spacing: .08em; }
+  .closed-body { font-size: 13px; line-height: 2; }
+  .closed-contact-link { font-size: 15px; word-break: break-all; }
+}
+
 /* sec header */
 .sec-head { text-align:center; margin-bottom:0; }
 .sec-eyebrow {
-  font-family:'Noto Sans TC',sans-serif;
-  font-size:9.5px; font-weight:200;
-  letter-spacing:.46em; color:var(--warm); text-transform:uppercase;
+  font-family:'Tenor Sans', sans-serif;
+  font-size:10.5px; font-weight:400;
+  letter-spacing:.42em; color:var(--warm); text-transform:uppercase;
   display:block; margin-bottom:.75rem;
 }
 .sec-title {
@@ -603,6 +904,9 @@ img[src*="first_weijer.jpg"] {
   position: relative; z-index: 10;
   background: #ede8df;
   overflow: hidden;
+  max-width: 1100px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 /* 純文字標題區 */
@@ -618,14 +922,14 @@ img[src*="first_weijer.jpg"] {
 #sf-cityhall.sf-visible .sf-title-block { opacity: 1; transform: translateY(0); transition-delay: .1s; }
 
 .sf-eyebrow {
-  font-family: 'Noto Sans TC', sans-serif;
-  font-size: 9.5px; font-weight: 200;
-  letter-spacing: .44em; color: var(--warm); text-transform: uppercase;
+  font-family: 'Tenor Sans', sans-serif;
+  font-size: 10.5px; font-weight: 400;
+  letter-spacing: .42em; color: var(--warm); text-transform: uppercase;
   display: block;
 }
 .sf-date {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: clamp(28px, 4vw, 46px); font-weight: 200;
+  font-family: 'Tenor Sans', sans-serif;
+  font-size: clamp(28px, 4vw, 46px); font-weight: 400;
   letter-spacing: .1em; color: var(--ink);
   display: block;
 }
@@ -638,17 +942,21 @@ img[src*="first_weijer.jpg"] {
 /* 全寬橫幅誓詞大圖 */
 .sf-banner {
   width: 100%;
-  aspect-ratio: 16/10;
+  position: relative;
+  padding-bottom: 62.5%; /* 16:10 — Safari fix */
+  height: 0;
   overflow: hidden;
+  isolation: isolate;
   opacity: 0; transform: translateY(16px);
   transition: opacity 1.1s ease .2s, transform 1.1s ease .2s;
 }
 #sf-cityhall.sf-visible .sf-banner { opacity: 1; transform: translateY(0); }
 .sf-banner-img {
+  position: absolute; inset: 0;
   width: 100%; height: 100%;
   object-fit: cover;
   object-position: center bottom;
-  filter: sepia(.1) saturate(.8) brightness(.91) contrast(.88);
+  filter: saturate(.92) brightness(.96) contrast(.94);
 }
 
 /* 三欄小圖 */
@@ -660,8 +968,11 @@ img[src*="first_weijer.jpg"] {
   margin-top: 3px;
 }
 .sf-gallery-item {
+  position: relative;
   overflow: hidden;
-  aspect-ratio: 3/4;
+  isolation: isolate;
+  padding-bottom: 133.33%; /* 3:4 — Safari fix */
+  height: 0;
   opacity: 0; transform: translateY(20px);
   transition: opacity 1s cubic-bezier(.22,1,.36,1), transform 1s cubic-bezier(.22,1,.36,1);
 }
@@ -670,10 +981,11 @@ img[src*="first_weijer.jpg"] {
 #sf-cityhall.sf-visible .sf-gallery-item:nth-child(3) { opacity:1; transform:translateY(0); transition-delay:.66s; }
 
 .sf-gallery-item img {
+  position: absolute; inset: 0;
   width: 100%; height: 100%;
   object-fit: cover;
   object-position: center bottom;
-  filter: sepia(.1) saturate(.82) brightness(.93) contrast(.87);
+  filter: saturate(.94) brightness(.97) contrast(.93);
   transition: transform .8s ease;
 }
 .sf-gallery-item:hover img { transform: scale(1.03); }
@@ -692,7 +1004,7 @@ img[src*="first_weijer.jpg"] {
 @media(max-width: 680px){
   .sf-hero { height: 70vh; }
   .sf-hero-text { padding: 40px 24px 32px; }
-  .sf-banner { aspect-ratio: 4/3; }
+  .sf-banner { padding-bottom: 75%; height: 0; } /* 4:3 mobile — Safari fix */
   .sf-gallery { grid-template-columns: 1fr 1fr; }
   .sf-gallery-item:nth-child(3) { display: none; }
 }
@@ -722,20 +1034,78 @@ footer {
 
 /* ══ RESPONSIVE ══ */
 @media(max-width:680px){
-  nav { padding:14px 20px; gap:18px; }
-  .scene { padding:80px 24px; }
+  nav { padding:10px 12px; gap:6px; }
+  nav a { font-size:8.5px; letter-spacing:.15em; padding:8px 14px; }
+  .scene { padding:60px 20px; }
   .info-grid { grid-template-columns:1fr; }
-  .rsvp-card { padding:28px 18px; }
+  .rsvp-card { padding:24px 16px; }
   .f-grid2 { grid-template-columns:1fr; }
   .choice-grid.c2 { grid-template-columns:1fr; }
   .scene-right .scene-inner { margin-left:0; text-align:left; }
   .scene-right .scene-body  { margin-left:0; }
+
+  /* Hero */
+  .hero-logo img { width:clamp(110px,32vw,160px); height:auto; object-fit:contain; }
+  .hero-logo { gap:4px; top:clamp(54px,9vh,72px); }
+  .hero-changs { font-size:10px; letter-spacing:.22em; padding:2px 10px; }
+  .hero-eyebrow { font-size:9.5px; letter-spacing:.28em; padding:3px 12px; margin-bottom:0; }
+  .hero-heart { width:clamp(90px,18vw,130px); top:clamp(8px,1.5vh,20px); }
+  .hero-couple { height:clamp(50vh,60vh,68vh); bottom:0; }
+  .hero-text { bottom:8vh; padding:0 20px; }
+
+  .hero-venue { letter-spacing:.16em; margin-bottom:20px; font-size:11px; }
+  .hero-date { font-size:11px; letter-spacing:.18em; }
+  .hero-cta { padding:10px 26px; }
+  .scroll-cue { bottom: -54px; }
+  .scroll-cue span:first-child { font-size:9px; letter-spacing:.28em; }
+  .scroll-line { height:24px; }
+
+  /* Scene year */
+  .scene-year { font-size: clamp(28px,5.5vw,40px) !important; }
+
+  /* Present */
+  #present { padding: 80px 20px 60px; }
+  .present-num { font-size: clamp(64px,18vw,120px) !important; }
+
+  /* Info */
+  #info { padding: 60px 20px; }
+  .info-card { padding:22px 16px; }
+  .sched-row { grid-template-columns:80px 1fr; gap:12px; padding:16px 0; }
+  .time-big { font-size:17px; }
+
+  /* SF */
+  .sf-title-block { padding:48px 20px 36px; }
+  .sf-banner { padding-bottom: 75%; height: 0; } /* 4:3 mobile, Safari fix */
+  .sf-footer-note { padding:22px 20px 36px; }
+
+  /* RSVP */
+  #rsvp { padding:60px 20px; }
+  .num-pill { width:44px; height:40px; font-size:18px; }
+  .attend { padding:14px 8px; }
+
+  /* Footer */
+  footer { padding:40px 20px; }
 }
 
 /* Fix #4: sticky block 內統一靠左，不受 scene-right 影響 */
 .scene-sticky-block .scene-inner:not(.present-reveal) { text-align:left; margin-left:0; margin-right:0; }
 .scene-sticky-block .scene-body  { margin-left:0; }
-.scene-sticky-block .atm         { margin-left:0; }
+
+/* ══ SWIPE DOTS ══ */
+.mobile-dots {
+  display: none;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 11px;
+}
+.mobile-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: rgba(180,150,96,.28);
+  border: none; padding: 0; cursor: pointer;
+  transition: background .3s, transform .25s;
+}
+.mobile-dot.active { background: var(--warm); transform: scale(1.4); }
+@media(max-width:900px){ .mobile-dots { display: flex; } }
 
 /* ══════════ STICKY STORY BLOCKS (ALL SCENES) ══════════ */
 .scene-sticky-block {
@@ -752,8 +1122,8 @@ footer {
 
 .scene-sticky-block .scene-sticky-inner {
   position: sticky;
-  top: 92px;
-  padding: 110px 40px 80px;
+  top: 60px;
+  padding: 80px 40px 60px;
   width: 100%;
 }
 
@@ -778,11 +1148,14 @@ footer {
 }
 
 .scene-sticky-block .scene-media-frame {
-  min-height: 430px;
+  padding-bottom: 75%; /* 4:3 ratio — replaces min-height for Safari compat */
+  height: 0;
+  isolation: isolate;
 }
 
 .scene-sticky-block .scene-photo-stack {
-  position: relative;
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
 }
@@ -795,19 +1168,19 @@ footer {
 }
 
 .scene-sticky-block .scene-photo-item.active {
-  opacity: .82;
+  opacity: 1;
 }
 
 .scene-sticky-block .scene-photo-item:nth-child(2) .scene-media-img,
 .scene-sticky-block .scene-photo-item:nth-child(2) img {
   transform: scale(1.03);
-  filter: sepia(.06) saturate(.92) brightness(.97);
+  filter: saturate(.96) brightness(.99);
 }
 
 .scene-sticky-block .scene-photo-item:nth-child(3) .scene-media-img,
 .scene-sticky-block .scene-photo-item:nth-child(3) img {
   transform: scale(1.06);
-  filter: sepia(.02) saturate(.98) brightness(1);
+  filter: saturate(1) brightness(1);
 }
 
 .scene-sticky-block .scene-photo-item .scene-media-placeholder {
@@ -816,10 +1189,10 @@ footer {
 
 @media(max-width:900px){
   .scene-sticky-block {
-    height: auto;
-    overflow: hidden;
-    padding: 80px 24px;
-    min-height: 100vh;
+    height: auto !important;
+    min-height: unset !important;
+    overflow: visible;
+    padding: 60px 20px 48px;
   }
 
   .scene-sticky-block .scene-sticky-inner {
@@ -830,18 +1203,106 @@ footer {
 
   .scene-sticky-block .scene-grid,
   .scene-sticky-block .scene-grid-story,
+  .scene-sticky-block.scene-right .scene-grid,
+  .scene-sticky-block.scene-right .scene-grid-story,
   #scene-germany .scene-grid-germany {
-    grid-template-columns: 1fr;
-    gap: 28px;
+    grid-template-columns: 1fr !important;
+    gap: 24px;
   }
 
-  .scene-sticky-block.scene-left .scene-media,
-  .scene-sticky-block.scene-right .scene-media {
-    order: -1;
+  .scene-sticky-block .scene-media { order: -1; }
+  .scene-sticky-block .scene-inner { order: 1; }
+
+  /* 所有 scene-right 文字在手機靠左 */
+  .scene-sticky-block.scene-right .scene-inner,
+  .scene-sticky-block .scene-inner {
+    text-align: left !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+  .scene-sticky-block.scene-right .scene-body,
+  .scene-sticky-block .scene-body { margin-left: 0 !important; }
+
+  /* scene-year 在手機縮小、減少 overlap */
+  .scene-sticky-block .scene-year {
+    font-size: clamp(28px, 5.5vw, 38px) !important;
+    margin-bottom: .6rem !important;
   }
 
+  /* Photo stack → horizontal swipe carousel */
   .scene-sticky-block .scene-media-frame {
-    min-height: auto;
+    padding-bottom: 75%; /* 4:3 — Safari fix */
+    height: 0;
+    overflow: hidden;
+    border-radius: 3px;
+    isolation: isolate;
+    -webkit-mask-image: -webkit-radial-gradient(white, black);
+  }
+  .scene-sticky-block .scene-photo-stack {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: none;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    height: 100%;
+  }
+  .scene-sticky-block .scene-photo-stack::-webkit-scrollbar { display: none; }
+  .scene-sticky-block .scene-photo-item {
+    position: relative;
+    inset: unset;
+    flex: 0 0 100%;
+    min-width: 100%;               /* prevent subpixel shrink */
+    height: 100%;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;      /* prevent fast-swipe skipping */
+    opacity: 1 !important;
+    transform: none !important;
+    filter: saturate(.94) brightness(.98) !important;
+    overflow: hidden;              /* clip image within item */
+  }
+  .scene-sticky-block .scene-photo-item.active {
+    opacity: 1 !important;
+    transform: none !important;
+    z-index: auto;
+  }
+  .scene-sticky-block .scene-photo-item img {
+    width: 100%; height: 100%; object-fit: cover;
+  }
+  /* MRT: flex carousel，保留 absolute 讓高度從 padding-bottom hack 正確繼承 */
+  .scene-mrt-slide .scene-photo-stack {
+    position: absolute !important;
+    inset: 0 !important;
+    display: flex !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scroll-snap-type: x mandatory !important;
+    overscroll-behavior-x: none !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    height: 100% !important;
+    width: 100% !important;
+  }
+  .scene-mrt-slide .scene-photo-stack::-webkit-scrollbar { display: none; }
+  .scene-mrt-slide .scene-photo-item,
+  .scene-mrt-slide .scene-photo-item.active,
+  .scene-mrt-slide .scene-photo-item:nth-child(1),
+  .scene-mrt-slide .scene-photo-item:nth-child(2),
+  .scene-mrt-slide.is-switched .scene-photo-item:nth-child(1),
+  .scene-mrt-slide.is-switched .scene-photo-item:nth-child(2) {
+    position: relative !important;
+    inset: unset !important;
+    flex: 0 0 100% !important;
+    min-width: 100% !important;
+    height: 100% !important;
+    transform: none !important;
+    opacity: 1 !important;
+    scroll-snap-align: start !important;
+    scroll-snap-stop: always !important;
+    overflow: hidden !important;
   }
 }
 
@@ -875,8 +1336,10 @@ footer {
   transform: translate3d(0,0,0) scale(var(--media-scale));
   transform-origin: center center;
   box-shadow:
-    0 18px 40px rgba(42,36,28,.06),
-    0 3px 10px rgba(42,36,28,.03);
+    0 0 0 1px rgba(255,255,255,.6),
+    0 1px 2px rgba(42,36,28,.06),
+    0 10px 26px rgba(42,36,28,.09),
+    0 28px 56px rgba(42,36,28,.06);
   will-change: transform;
 }
 
@@ -939,8 +1402,7 @@ footer {
 .scene-sticky-block .scene-title,
 .scene-sticky-block .scene-body,
 .scene-sticky-block .scene-caption,
-.scene-sticky-block .scene-tag,
-.scene-sticky-block .atm {
+.scene-sticky-block .scene-tag {
   transform: translate3d(0,0,0);
   opacity: calc(1 - var(--scene-fade) * .08);
 }
@@ -978,7 +1440,8 @@ img[src*="first_weijer.jpg"] {
 }
 
 .scene-mrt-slide .scene-photo-stack {
-  position: relative;
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
 }
@@ -1044,52 +1507,467 @@ img[src*="first_weijer.jpg"] {
   .scene-sticky-block .scene-inner,
   .scene-sticky-block .parallax-bg,
   .scene-sticky-block .scene-media-note {
-    transform:none !important;
+    transform: none !important;
   }
-  .scene-sticky-block .scene-photo-item,
-  .scene-sticky-block .scene-photo-item.active {
-    filter:none;
+}
+
+
+/* ══════════ SF → INFO TRANSITION ══════════ */
+.sf-info-bridge {
+  text-align:center;
+  padding: 88px 32px 100px;
+  max-width: 600px;
+  margin: 0 auto;
+  position: relative;
+}
+.sf-info-bridge-line {
+  width: .5px; height: 56px;
+  background: linear-gradient(to bottom, transparent, rgba(200,150,96,.45), transparent);
+  margin: 0 auto 36px;
+  opacity: 0;
+  transition: opacity 1.2s ease, height 1.4s cubic-bezier(.22,1,.36,1);
+}
+.sf-info-bridge.visible .sf-info-bridge-line {
+  opacity: 1;
+}
+.sf-info-bridge-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: clamp(15px, 1.6vw, 18px);
+  font-weight: 300;
+  letter-spacing: .08em;
+  color: var(--muted);
+  line-height: 1.9;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 1.2s ease .3s, transform 1.2s ease .3s;
+}
+.sf-info-bridge.visible .sf-info-bridge-text {
+  opacity: 1;
+  transform: translateY(0);
+}
+@media(max-width:680px){
+  .sf-info-bridge { padding: 56px 24px 64px; }
+  .sf-info-bridge-line { height: 40px; margin-bottom: 24px; }
+}
+
+/* ══════════ TRANSPORT & ATTEND ICONS ══════════ */
+.tx-icon {
+  display:inline-flex;
+  width:18px; height:18px;
+  margin-right:10px;
+  flex-shrink:0;
+  vertical-align:middle;
+  color: var(--terra);
+  opacity:.78;
+}
+.tx-row {
+  display:flex; align-items:flex-start; gap:0;
+  margin-bottom:9px; line-height:1.7;
+}
+.tx-row .tx-icon { margin-top:3px; }
+.attend-svg {
+  width:24px; height:24px;
+  color: var(--terra);
+  opacity:.85;
+  margin-bottom:2px;
+}
+
+/* ══════════ PARKING OPTIONS ══════════ */
+.park-note {
+  font-size:12.5px;
+  color:var(--muted);
+  line-height:1.75;
+  letter-spacing:.03em;
+  padding:10px 12px;
+  margin-bottom:16px;
+  background:rgba(176,120,80,.07);
+  border-left:2px solid var(--terra);
+  border-radius:2px;
+}
+.park-opt {
+  margin-bottom:16px;
+  padding-bottom:14px;
+  border-bottom:1px dashed rgba(42,36,28,.1);
+}
+.park-opt:last-of-type { border-bottom:none; margin-bottom:12px; }
+.park-opt-head {
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+  margin-bottom:6px;
+}
+.park-opt-num {
+  display:inline-flex; align-items:center; justify-content:center;
+  width:20px; height:20px;
+  background:var(--terra); color:#fff;
+  border-radius:50%;
+  font-family:'Cormorant Garamond', serif;
+  font-size:13px; font-weight:500;
+  line-height:1;
+}
+.park-opt-name {
+  font-size:14px; font-weight:500;
+  color:var(--ink);
+  letter-spacing:.05em;
+}
+.park-opt-tag {
+  font-size:11px;
+  color:var(--terra);
+  letter-spacing:.1em;
+  padding:2px 7px;
+  border:1px solid rgba(176,120,80,.4);
+  border-radius:2px;
+}
+.park-opt-desc {
+  font-size:13px; color:var(--muted);
+  line-height:1.8; letter-spacing:.03em;
+  margin-left:28px;
+  margin-bottom:6px;
+}
+.park-opt-map {
+  display:inline-block;
+  margin-left:28px;
+  font-size:12px;
+  color:#8fa882;
+  text-decoration:none;
+  letter-spacing:.05em;
+  border-bottom:1px solid rgba(143,168,130,.35);
+  padding-bottom:1px;
+}
+.park-opt-map:hover { opacity:.7; }
+.park-carpool {
+  font-size:13px;
+  color:var(--terra);
+  line-height:1.75;
+  letter-spacing:.03em;
+  text-align:center;
+  padding:12px 10px;
+  margin:4px 0 20px;
+  background:rgba(200,150,96,.08);
+  border-radius:3px;
+  font-family:'Noto Serif TC', serif;
+}
+.park-transit-head {
+  font-size:12px;
+  color:var(--muted);
+  letter-spacing:.14em;
+  margin-bottom:10px;
+  padding-top:4px;
+  text-transform:uppercase;
+  font-family:'Cormorant Garamond', serif;
+}
+
+/* ══════════ DRESS CODE WATERCOLOR SWATCHES ══════════ */
+.dress-swatches {
+  display:flex; gap:14px; flex-wrap:wrap;
+  margin:18px 0 14px;
+  align-items:center;
+}
+.dress-swatch {
+  position:relative;
+  width:34px; height:34px;
+  border-radius:54% 46% 49% 51% / 47% 53% 47% 53%;
+  filter: blur(.3px);
+  box-shadow:
+    inset 0 0 8px rgba(255,255,255,.45),
+    inset 0 -3px 6px rgba(42,36,28,.06),
+    0 1px 2px rgba(42,36,28,.04);
+  transition: transform .4s cubic-bezier(.22,1,.36,1);
+}
+.dress-swatch:nth-child(2n) {
+  border-radius:48% 52% 53% 47% / 51% 49% 51% 49%;
+  width:32px; height:32px;
+}
+.dress-swatch:nth-child(3n) {
+  border-radius:51% 49% 47% 53% / 49% 53% 47% 51%;
+  width:36px; height:36px;
+}
+.dress-swatch:hover { transform: scale(1.08) rotate(2deg); }
+.dress-swatch::after {
+  content:'';
+  position:absolute; inset:-2px;
+  border-radius:inherit;
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.18), transparent 55%);
+  pointer-events:none;
+}
+
+/* ══════════ PASSWORD GATE ══════════ */
+#pw-gate {
+  position: fixed; inset: 0; z-index: 99999;
+  background: #faf5ed;
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column;
+  padding: 40px 24px;
+  transition: opacity .8s ease, visibility .8s ease;
+}
+#pw-gate.hide {
+  opacity: 0; visibility: hidden; pointer-events: none;
+}
+.pw-card {
+  max-width: 420px; width: 100%;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(14px);
+  animation: pwIn 1s cubic-bezier(.22,1,.36,1) .15s forwards;
+}
+@keyframes pwIn { to { opacity: 1; transform: translateY(0); } }
+.pw-eyebrow {
+  font-family:'Tenor Sans', sans-serif;
+  font-size: 10.5px; font-weight: 400;
+  letter-spacing: .42em; color: var(--warm);
+  text-transform: uppercase;
+  display: block; margin-bottom: 18px;
+}
+.pw-title {
+  font-family:'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: clamp(28px, 4vw, 38px); font-weight: 200;
+  letter-spacing: .08em; color: var(--ink);
+  line-height: 1.3;
+  margin-bottom: 14px;
+}
+.pw-hint {
+  font-family:'Noto Serif TC', serif;
+  font-size: 13.5px; font-weight: 200;
+  letter-spacing: .04em; color: var(--muted);
+  line-height: 1.9; margin-bottom: 36px;
+}
+.pw-divider {
+  display:flex; align-items:center; justify-content:center;
+  gap: 10px; margin: 0 auto 32px;
+}
+.pw-divider span { width: 36px; height: .5px; background: rgba(200,150,96,.4); }
+.pw-divider i { width: 4px; height: 4px; border-radius: 50%; background: rgba(200,150,96,.5); }
+.pw-input {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid rgba(212,169,106,.3);
+  background: rgba(253,249,243,.8);
+  font-family:'Cormorant Garamond', serif;
+  font-size: 18px; font-weight: 300;
+  letter-spacing: .14em; color: var(--ink);
+  text-align: center;
+  outline: none;
+  transition: border-color .3s, box-shadow .3s;
+}
+.pw-input::placeholder {
+  font-family:'Noto Sans TC', sans-serif;
+  font-size: 12px; letter-spacing: .26em;
+  color: rgba(110,99,88,.4);
+  text-transform: uppercase;
+}
+.pw-input:focus {
+  border-color: var(--warm);
+  box-shadow: 0 0 0 3px rgba(200,150,96,.1);
+}
+.pw-input.error {
+  border-color: #c0392b;
+  animation: pwShake .4s ease;
+}
+@keyframes pwShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+.pw-btn {
+  margin-top: 16px;
+  padding: 12px 36px;
+  background: transparent;
+  border: 1px solid rgba(176,120,80,.4);
+  color: var(--terra);
+  font-family:'Tenor Sans', sans-serif;
+  font-size: 12px; font-weight: 400;
+  letter-spacing: .36em; text-transform: uppercase;
+  cursor: pointer;
+  transition: all .35s;
+}
+.pw-btn:hover {
+  background: var(--terra); color: #fff; border-color: var(--terra);
+}
+.pw-error-msg {
+  margin-top: 14px;
+  font-family:'Noto Sans TC', sans-serif;
+  font-size: 11px; letter-spacing: .08em;
+  color: #c0392b;
+  opacity: 0; transition: opacity .3s;
+  min-height: 16px;
+}
+.pw-error-msg.show { opacity: 1; }
+.pw-footnote {
+  margin-top: 32px;
+  font-family:'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 12px; letter-spacing: .06em;
+  color: var(--dust);
+}
+
+/* lock body scroll while gate is shown */
+body.pw-locked { overflow: hidden; }
+
+@media(max-width:680px) {
+  .pw-card { max-width: 320px; }
+  .pw-input { font-size: 16px; }
+}
+
+
+/* ══════════ NARRATIVE STAMPS ══════════ */
+.scene-stamp {
+  display: block;
+  margin-top: 22px;
+  width: clamp(86px, 11vw, 130px);
+  height: auto;
+  opacity: 0;
+  transform: translateY(8px) rotate(-2deg);
+  transition: opacity 1.4s cubic-bezier(.16,1,.3,1) .4s, transform 1.4s cubic-bezier(.16,1,.3,1) .4s;
+  filter: saturate(.92);
+  pointer-events: none;
+}
+.scene-inner.visible .scene-stamp {
+  opacity: .58;
+  transform: translateY(0) rotate(-2deg);
+}
+.scene-right .scene-stamp { margin-left: auto; }
+@media(max-width:900px){
+  .scene-stamp {
+    margin-top: 18px;
+    width: 80px;
   }
+  .scene-right .scene-stamp { margin-left: 0; }
+}
+
+/* ══════════ STORY SCROLL CUE ══════════ */
+.story-cue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 28px auto 0;
+  padding-top: 8px;
+  opacity: 0;
+  animation: storyCueIn 1.2s ease 0.6s forwards;
+}
+.story-cue span:first-child {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-size: 13px;
+  letter-spacing: .32em;
+  color: rgba(110, 99, 88, .55);
+  text-transform: lowercase;
+  font-weight: 400;
+}
+.story-cue-line {
+  display: block;
+  width: .5px;
+  height: 38px;
+  background: linear-gradient(to bottom, rgba(200,150,96,.5), transparent);
+  animation: breatheLine 2.8s ease-in-out infinite;
+}
+@keyframes storyCueIn {
+  to { opacity: 1; }
+}
+@media (max-width: 680px) {
+  .story-cue { margin-top: 22px; }
+  .story-cue span:first-child { font-size: 12px; letter-spacing: .28em; }
+  .story-cue-line { height: 30px; }
 }
 
 </style>
 </head>
-<body>
-<nav id="nav">
+<body class="pw-locked">
+<!-- ══════════ PASSWORD GATE ══════════ -->
+<div id="pw-gate" role="dialog" aria-label="婚禮網站密碼" aria-modal="true">
+  <div class="pw-card">
+    <span class="pw-eyebrow" aria-hidden="true">Changs Getting Married</span>
+    <h2 class="pw-title">張張有你</h2>
+    <div class="pw-divider" aria-hidden="true"><span></span><i></i><span></span></div>
+    <p class="pw-hint">
+      這是維哲與芝綾的婚禮邀請<br/>
+      請輸入邀請函上的密碼進入網站
+    </p>
+    <form id="pw-form" onsubmit="return checkPassword(event)" novalidate>
+      <input type="text" id="pw-input" class="pw-input"
+        placeholder="enter password"
+        autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+        aria-label="網站密碼"/>
+      <div class="pw-error-msg" id="pw-error" role="alert" aria-live="polite">密碼不對，再試一次</div>
+      <button type="submit" class="pw-btn">Enter</button>
+    </form>
+    <p class="pw-footnote">2026 · 12 · 27 · 桃園</p>
+  </div>
+</div>
+
+<div id="hero-loader">
+  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="12" cy="12" r="10" stroke="#c89660" stroke-width="1.5" stroke-dasharray="40 20" stroke-linecap="round"/>
+  </svg>
+</div>
+<a href="#story" class="sr-only">跳過導覽，直接閱讀我們的故事</a>
+<nav id="nav" role="navigation" aria-label="主選單">
 <a href="#story">故事</a>
 <a href="#info">婚禮資訊</a>
-<a href="#rsvp">回覆出席</a>
+<a href="#rsvp">聯絡我們</a>
 </nav>
 <!-- ══════════ HERO ══════════ -->
-<section id="hero">
-<img alt="弓弓長長 · 張維哲 × 張芝綾" class="hero-img" src="hero_wide.jpg"/>
-<div class="hero-overlay"></div>
-<!-- floating petals -->
-<div class="hero-petals" id="petals-container"></div>
-<div class="hero-text">
-<span class="hero-eyebrow">誠摯邀請您出席我們的婚禮</span>
-<div class="hero-names" style="font-family:'Noto Serif TC',serif;font-size:clamp(28px,4.5vw,52px);letter-spacing:.18em;">
-      張維哲 <span class="hero-amp">·</span> 張芝綾
-    </div>
-<div class="hero-divider">
+<section id="hero" aria-label="婚禮首頁">
+<!-- L1: 純背景 -->
+<img class="hero-bg" src="16_9_background.jpg" alt="" aria-hidden="true"/>
+<!-- L2: 愛心 -->
+<img class="hero-heart" src="heart.png" alt="" aria-hidden="true"/>
+<!-- L3: 人物 -->
+<img class="hero-couple" src="main.png" alt="維哲與芝綾的婚禮插畫。兩人並肩站立，維哲穿深色西裝搭蝴蝶結，胸前別著小花，手比7；芝綾穿白色婚紗，頭戴長頭紗，嘴角上揚，同樣比7。兩人神情輕鬆愉快。"/>
+<!-- L3.5: 人物下半部白化 -->
+<div class="hero-couple-fade" aria-hidden="true"></div>
+<!-- L4: 底部淡出遮罩 -->
+<div class="hero-fade" aria-hidden="true"></div>
+<!-- L5: 花瓣 -->
+<div class="hero-petals" id="petals-container" aria-hidden="true"></div>
+<!-- L6: Logo + 頂部文字 -->
+<div class="hero-logo" aria-hidden="true">
+  <img alt="" src="logo.png"/>
+  <div class="hero-top-text">
+    <span class="hero-changs">Changs Getting Married</span>
+    <span class="hero-eyebrow">誠摯邀請您出席我們的婚禮</span>
+  </div>
+</div>
+<div class="hero-text" role="main">
+<h1 class="hero-names" aria-label="新郎張維哲，新娘張芝綾">張維哲 張芝綾</h1>
+<div class="hero-divider" aria-hidden="true">
 <div class="hero-divider-line"></div>
 <div class="hero-divider-dot"></div>
 <div class="hero-divider-line"></div>
 </div>
-<div class="hero-date">2026 · 12 · 27</div>
-<div class="hero-venue">桃園 · 皇家薇庭 · 巴洛克廳</div>
-<a class="hero-cta" href="#rsvp">回覆出席 RSVP</a>
+<div class="hero-date"><time datetime="2026-12-27">December · 27 · 2026</time></div>
+<div class="hero-venue">桃園・皇家薇庭・巴洛克廳</div>
+<a class="hero-cta" href="#info" aria-label="前往查看婚禮資訊">婚禮資訊</a>
+<span class="sr-only">往下繼續，可以閱讀我們十年的故事。</span>
+<a class="scroll-cue" href="#story" aria-label="往下捲動看我們的故事">
+  <span>往下，先看故事</span>
+  <span class="scroll-line" aria-hidden="true"></span>
+</a>
 </div>
 </section>
 <!-- ══════════ STORY ══════════ -->
-<div id="story">
+<div id="story" aria-label="我們的故事">
+<!-- Story intro header -->
+<div class="story-intro">
+  <span class="sec-eyebrow" aria-hidden="true">Our Story</span>
+  <h2 class="sec-title">十年，一點一點走到這裡</h2>
+  <div class="sec-rule" aria-hidden="true"><span></span><i></i><span></span></div>
+  <p class="story-intro-body">
+    2016 年夏天，一場宿營的舞會，一個意外的配對。<br/>
+    從台大椰林大道到舊金山，從同班同學到一起走進婚禮——<br/>
+    十年，每一段都有故事。
+  </p>
+  <div class="story-cue" aria-hidden="true">
+    <span>continue</span>
+    <span class="story-cue-line"></span>
+  </div>
+</div>
 <!-- 1 · 宿營 — 2張照片 → 260vh -->
-<section class="scene scene-left scene-sticky-block" data-palette="camp" data-switch="0.5" id="scene-camp" style="height:260vh">
-<div class="parallax-bg" data-speed="0.08"></div>
+<section class="scene scene-left scene-sticky-block" data-palette="camp" data-switch="0.5" id="scene-camp" style="height:260vh" role="article" aria-label="第一章：2016年宿營，相遇的起點">
+<div class="parallax-bg" data-speed="0.08" aria-hidden="true"></div>
 <div class="scene-sticky-inner"><div class="scene-grid scene-grid-story">
 <div class="scene-inner">
-<span class="scene-year">2016</span>
-<span class="atm atm-camp"></span>
+<span class="scene-year" aria-hidden="true">2016</span>
 <span class="scene-tag">夏 · 台大機械宿營</span>
 <h2 class="scene-title">舞會亂排，剛好是你</h2>
 <p class="scene-body">
@@ -1097,18 +1975,18 @@ img[src*="first_weijer.jpg"] {
           她是觀察很細的人。從布幕縫隙看到腳，靠鞋子就認出了他。<br/>
           暗自有點開心。
         </p>
-<p class="scene-caption">他高高瘦瘦靦腆，Beatbox 亞洲賽台灣代表，大家都在關注他，也被大家叫上去表演</p>
+<p class="scene-caption">他高高瘦瘦靦腆，Beatbox 亞洲賽台灣代表，大家都在關注他，也被大家叫上去表演；她開朗大方，讓他印象深刻</p>
 </div>
-<div class="scene-media">
+<div class="scene-media" aria-hidden="true">
 <div class="scene-media-frame"><div class="scene-photo-stack"><div class="scene-photo-item active">
-<img alt="宿營舞會" class="scene-media-img" src="camp_group_focus.jpg"/>
+<img alt="台大機械系宿營的晚會照片。一群年輕學生聚在一起，維哲和芝綾站在左右，是兩人的第一張同框。" class="scene-media-img" src="camp_group_focus.jpg"/>
 </div><div class="scene-photo-item">
-<img alt="宿營舞會" class="scene-media-img" src="camp_selfie_focus.jpg"/>
-
+<img alt="宿營期間的近距離自拍，幾位同學靠在一起，表情自然親近。芝綾在左下角，維哲在右上角。" class="scene-media-img" src="camp_selfie_focus.jpg"/>
 </div>
-</div></div><div class="scene-media-note">那一晚還很生疏，但已經站進同一個畫面裡。</div></div></div></div></section>
+</div></div><div class="scene-media-note" aria-hidden="true">那一晚還很生疏，但已經站進同一個畫面裡。</div></div></div></div></section>
+<span class="sr-only">— 第二章開始 —</span>
 <!-- 2 · 椰林大道 — 3張照片 → 380vh -->
-<section class="scene scene-right scene-sticky-block" data-palette="ntu" data-switch="0.33,0.66" id="scene-ntu" style="height:380vh">
+<section class="scene scene-right scene-sticky-block" data-palette="ntu" data-switch="0.33,0.66" id="scene-ntu" style="height:380vh" role="article" aria-label="第二章：2016到2021年，台大椰林大道，同班同學的日子">
 <div class="parallax-bg" data-speed="0.06"></div>
 <div class="scene-sticky-inner">
 <div class="scene-grid scene-grid-story">
@@ -1116,45 +1994,45 @@ img[src*="first_weijer.jpg"] {
 <div class="scene-media-frame">
 <div class="scene-photo-stack">
 <div class="scene-photo-item active">
-<img alt="椰林大道" class="scene-media-img" src="freshmen_tree.jpg"/>
+<img alt="台大椰林大道，筆直的棕櫚樹排列兩側，地面有落葉，遠處是校園建築。一對年輕人騎著腳踏車穿過林蔭大道。維哲和芝綾坐在地上合照" class="scene-media-img" src="freshmen_tree.jpg"/>
 </div>
 <div class="scene-photo-item">
-<img alt="椰林大道" class="scene-media-img" src="little_mech_dance.JPG"/>
+<img alt="台大機械系活動照，一群學生在室內的晚會合照，芝綾和維哲各穿高中制服，他們當時擔任隊輔" class="scene-media-img" src="little_mech_dance_small.jpg"/>
 </div>
 <div class="scene-photo-item">
-<img alt="椰林大道" class="scene-media-img" src="grad_bike.jpg"/>
+<img alt="台大椰林大道上，維哲和芝綾騎著腳踏車並行，兩旁是高聳的棕櫚樹，陽光透過樹葉灑落。" class="scene-media-img" src="grad_bike.jpg"/>
 </div>
 </div>
 </div>
 </div>
 <div class="scene-inner">
 <span class="scene-year">2016–2021</span>
-<span class="atm atm-ntu"></span>
 <span class="scene-tag">台大 · 椰林大道</span>
 <h2 class="scene-title">同一班，同一台腳踏車</h2>
 <p class="scene-body">
-        後來同班，一起上課、去圖書館、騎同一台腳踏車穿過椰林大道。起初他載她，大四他膝蓋不好，換她載他。<br/><br/>
-        一起在學習開放空間讀書、做專題、比賽得獎、拿書卷獎，在學校一起長大。
+        後來同班，一起上課、去圖書館、騎同一台腳踏車穿過椰林大道。一起在學習開放空間讀書、做專題、比賽得獎、拿書卷獎，在學校一起長大。<br/><br/>
+        起初他載她，大四他膝蓋不好，換她載他。
       </p>
 <p class="scene-caption">有個阿伯路過，對她說「阿呦，神力女超人喔」</p>
+<img class="scene-stamp" src="bike-stamp.png" alt="" aria-hidden="true"/>
 </div>
 </div>
 </div></section>
+<span class="sr-only">— 第三章開始 —</span>
 <!-- 3 · 捷運 — 2張照片 → 260vh -->
-<section class="scene scene-right scene-sticky-block scene-mrt-slide" data-palette="ntu" data-switch="0.52" id="scene-mrt" style="height:260vh">
+<section class="scene scene-right scene-sticky-block scene-mrt-slide" data-palette="ntu" data-switch="0.52" id="scene-mrt" style="height:260vh" role="article" aria-label="第三章：2016年起，陪你搭捷運從公館到丹鳳">
 <div class="parallax-bg" data-speed="0.06"></div>
 <div class="scene-sticky-inner"><div class="scene-grid scene-grid-story">
 <div class="scene-media">
 <div class="scene-media-frame"><div class="scene-photo-stack"><div class="scene-photo-item active">
-<img alt="公館站月台" class="scene-media-img" src="Gongguan.jpg"/>
+<img alt="台北捷運公館站月台的示意插畫" class="scene-media-img" src="Gongguan.jpg"/>
 </div><div class="scene-photo-item">
-<img alt="丹鳳站月台" class="scene-media-img" src="Danfeng.jpg"/>
+<img alt="台北捷運丹鳳站月台的示意插畫" class="scene-media-img" src="Danfeng.jpg"/>
 </div></div></div>
 <div class="scene-media-note">像搭著同一班車，從公館一路到丹鳳。</div>
 </div>
 <div class="scene-inner">
 <span class="scene-year">2016–</span>
-<span class="atm atm-ntu"></span>
 <span class="scene-tag">台北 · 末班車前</span>
 <h2 class="scene-title">陪你回家，再自己搭回來</h2>
 <p class="scene-body">
@@ -1164,17 +2042,17 @@ img[src*="first_weijer.jpg"] {
 <p class="scene-caption">十年後他還是常說，這是他做過最浪漫的事</p>
 </div>
 </div></div></section>
+<span class="sr-only">— 第四章開始 —</span>
 <!-- 4 · 籃球 — 2張照片 → 260vh -->
-<section class="scene scene-left scene-sticky-block" data-palette="bball" data-switch="0.5" id="scene-bball" style="height:260vh">
+<section class="scene scene-left scene-sticky-block" data-palette="bball" data-switch="0.5" id="scene-bball" style="height:260vh" role="article" aria-label="第四章：2016到2020年，籃球系隊，兩人都選了七號">
 <div class="parallax-bg" data-speed="0.07"></div>
 <div class="scene-sticky-inner"><div class="scene-grid scene-grid-story">
 <div class="scene-inner">
 <span class="scene-year">2016–2020</span>
-<span class="atm atm-bball"></span>
 <span class="scene-tag">系隊 · 7 號</span>
 <h2 class="scene-title">從來沒商量過，都選了 7</h2>
 <p class="scene-body">
-          兩人熱愛打籃球，都參加系隊。從來沒有討論背號，各自幸運數字都是 7，也不約而同有同樣「台大機械」球衣同樣號碼。<br/><br/>
+          兩人熱愛打籃球，都參加系隊。從來沒有討論背號，各自幸運數字都是 7，也不約而同穿上同款的台大機械 7 號球衣。<br/><br/>
           大三各自當上機械系男籃、女籃隊長。
         </p>
 <p class="scene-caption">7 號張維哲，7 號張芝綾，是彼此的聊天室暱稱</p>
@@ -1183,17 +2061,18 @@ img[src*="first_weijer.jpg"] {
 <div class="scene-media-frame">
   <div class="scene-photo-stack">
     <div class="scene-photo-item active">
-      <img alt="籃球時期" class="scene-media-img" src="basketball.jpg"/>
+      <img alt="籃球場上的合照，維哲與芝綾身穿台大機械系球衣，背號都是七號，兩人並排站立，當時是大機盃，女生得冠軍，男生得季軍" class="scene-media-img" src="basketball.jpg"/>
     </div>
     <div class="scene-photo-item">
-      <img alt="籃球時期" class="scene-media-img" src="basketball_summer.jpg"/>
+      <img alt="戶外籃球場，夏天陽光下，維哲和芝綾在球場邊和隊友合照，背景是籃球架" class="scene-media-img" src="basketball_summer.jpg"/>
     </div>
   </div>
 </div>
 </div>
 </div></div></section>
+<span class="sr-only">— 第五章開始 —</span>
 <!-- 4 · 德國 Beatbox — 3張照片 → 380vh -->
-<section class="scene scene-right scene-sticky-block" data-palette="lib" data-switch="0.33,0.66" id="scene-germany" style="height:380vh">
+<section class="scene scene-right scene-sticky-block" data-palette="lib" data-switch="0.33,0.66" id="scene-germany" style="height:380vh" role="article" aria-label="第五章：2018年，德國，維哲參加世界Beatbox大賽，芝綾一起去">
 <div class="parallax-bg" data-speed="0.05"></div>
 <div class="scene-sticky-inner">
 <div class="scene-grid scene-grid-story">
@@ -1201,13 +2080,13 @@ img[src*="first_weijer.jpg"] {
 <div class="scene-media-frame">
 <div class="scene-photo-stack" id="germany-photos">
 <div class="scene-photo-item active">
-<img alt="台灣冠軍" src="weijer_champion.jpg"/>
+<img alt="維哲在台上Beatbox比賽的照片" src="weijer_champion.jpg"/>
 </div>
 <div class="scene-photo-item">
-<img alt="德國比賽" src="germany_beatbox.jpg"/>
+<img alt="德國世界Beatbox大賽現場照片" src="germany_beatbox.jpg"/>
 </div>
 <div class="scene-photo-item">
-<img alt="德國合照" src="IMG_1193.HEIC.jpg"/>
+<img alt="維哲與芝綾在德國國王湖前的合照，湖中鏡面反射周圍的山，非常壯觀" src="germany_group.jpg"/>
 </div>
 </div>
 </div>
@@ -1215,47 +2094,46 @@ img[src*="first_weijer.jpg"] {
 </div>
 <div class="scene-inner">
 <span class="scene-year">2018</span>
-<span class="atm atm-lib"></span>
 <span class="scene-tag">德國 · 世界賽</span>
 <h2 class="scene-title">他拿了冠軍，她一起去德國</h2>
 <p class="scene-body">
             大二，維哲拿下台灣 beatbox 冠軍，前往德國參加世界賽。<br/><br/>
             她一起去了，和各國冠軍一起，在很年輕的時候有了一段很難忘的回憶。
           </p>
-<p class="scene-caption">在德國吃得最多不是豬腳，是河粉</p>
+<p class="scene-caption">比得台灣冠軍更厲害的是，她總是在吵雜的節奏中生存</p>
 </div>
 </div>
 </div>
 </section>
+<span class="sr-only">— 第六章開始 —</span>
 <!-- 5 · 美國 — 3張照片 → 380vh -->
-<section class="scene scene-left scene-sticky-block" data-palette="us" data-switch="0.33,0.66" id="scene-us" style="height:380vh">
+<section class="scene scene-left scene-sticky-block" data-palette="us" data-switch="0.33,0.66" id="scene-us" style="height:380vh" role="article" aria-label="第六章：2021年，一起飛往美國，Berkeley和Apple，各自追夢">
 <div class="parallax-bg" data-speed="0.09"></div>
 <div class="scene-sticky-inner"><div class="scene-grid scene-grid-story">
 <div class="scene-inner">
 <span class="scene-year">2021</span>
-<span class="atm atm-us"></span>
 <span class="scene-tag">加州 灣區 · 一小時的距離</span>
 <h2 class="scene-title">一起準備，一起飛過去</h2>
 <p class="scene-body">
           兩個人的夢想是去美國看看世界。一起備考、準備申請資料，最後幸運地都錄取了灣區距離一小時的學校。<br/><br/>
           她說自己成績沒他好，沒想到真的錄取了。她在 Stanford 吸收矽谷、設計精華，他在 UC Berkeley 鑽研自駕車研究。
         </p>
-<p class="scene-caption">現在他在 Tesla 做自駕車，她是 Apple iPhone 工程師</p>
+<p class="scene-caption">現在他在 Tesla 做自駕車，她在 Apple 設計 iPhone</p>
 </div>
 <div class="scene-media">
 <div class="scene-media-frame">
   <div class="scene-photo-stack">
     
     <div class="scene-photo-item active">
-      <img src="sfgg.jpg" class="scene-media-img" />
+      <img src="sfgg.jpg" class="scene-media-img" alt="維哲與芝綾在舊金山灣區的合照"/>
     </div>
 
     <div class="scene-photo-item">
-      <img src="ngrad.jpg" class="scene-media-img" />
+      <img src="ngrad.jpg" class="scene-media-img" alt="芝綾的畢業典禮，穿著碩士服，手持畢業帽，在 Stanford 校園建築前留影"/>
     </div>
 
     <div class="scene-photo-item">
-      <img src="alaska.jpg" class="scene-media-img" />
+      <img src="alaska.jpg" class="scene-media-img" alt="維哲與芝綾在阿拉斯加看極光的合照，極光一大片在後面飛舞，非常壯觀"/>
     </div>
 
   </div>
@@ -1263,12 +2141,14 @@ img[src*="first_weijer.jpg"] {
 </div>
 </div></div></section>
 </div><!-- /story -->
+<span class="sr-only">故事到這裡暫告一段落。接下來是十年的紀念。</span>
 <!-- ══════════ PRESENT ══════════ -->
-<section id="present">
+<section id="present" aria-label="十年紀念">
+<img class="present-heart-stamp" src="heart-stamp.png" alt="" aria-hidden="true"/>
 <div class="scene-inner present-reveal" style="max-width:600px;margin:0 auto;text-align:center;">
-<span class="present-num">十</span>
+<span class="present-num" aria-hidden="true">十</span>
 <span class="present-label">Ten Years · 2016 → 2026</span>
-<div class="present-quote">"弓弓長長"</div>
+<div class="present-quote">「張張有你」</div>
 <p class="present-body">
       我們都姓張，都是 O 型，背號都選了 7。<br/>
       有些事不用商量，就是剛好一樣。<br/><br/>
@@ -1277,197 +2157,346 @@ img[src*="first_weijer.jpg"] {
     </p>
 </div>
 </section>
+<span class="sr-only">接下來是一組舊金山市政廳的照片。</span>
 <!-- ══════════ SF CITY HALL ══════════ -->
-<section id="sf-cityhall">
-  <!-- 純文字標題區 -->
-  <div class="sf-title-block">
-    <span class="sf-eyebrow">San Francisco City Hall</span>
-    <span class="sf-date">2025 · 10 · 28</span>
-    <span class="sf-sub">在桃園之前，我們先在舊金山說了一次</span>
-  </div>
+<section id="sf-cityhall" aria-label="舊金山市政廳登記，2025年10月28日">
+  <span class="sr-only">2025年10月28日，在桃園婚禮之前，他們先在舊金山市政廳完成了登記。</span>
   <!-- 全寬橫幅：誓詞大圖 -->
   <div class="sf-banner">
-    <img class="sf-banner-img" src="web_3Z9A5492.jpg" alt="交換誓詞"/>
+    <img class="sf-banner-img" src="web_3Z9A5492.jpg" alt="舊金山市政廳內，維哲與芝綾相擁將吻，新娘長頭紗向側面飛揚。兩側立著大型雕花石製花瓶，後方拱形窗灑落明亮天光。"/>
   </div>
   <!-- 下方三欄 -->
   <div class="sf-gallery">
     <div class="sf-gallery-item">
-      <img src="web_3Z9A5841.jpg" alt="新娘獨照"/>
+      <img src="web_3Z9A5841.jpg" alt="芝綾的獨照，穿著白色長禮服戴頭紗，手捧白色海芋花束，側身回眸，午後金色側光從左後方打來。"/>
     </div>
     <div class="sf-gallery-item">
-      <img src="web_3Z9A5270.jpg" alt="頭紗飄逸"/>
+      <img src="web_3Z9A5270.jpg" alt="維哲與芝綾在挑高拱形彩繪玻璃窗前合影，芝綾高舉藍白色繡球花花束，維哲穿淺灰西裝挽著她的手。"/>
     </div>
     <div class="sf-gallery-item">
-      <img src="web_3Z9A5857.jpg" alt="金色欄杆"/>
+      <img src="web_3Z9A5857.jpg" alt="維哲與芝綾在金漆雕花欄杆前的合影，芝綾手捧白色海芋花束，維哲穿黑色三件式西裝、胸前佩同款小花。"/>
     </div>
   </div>
-  <div class="sf-footer-note">兩個人，一個城市，一個約定。</div>
+  <div class="sf-footer-note" aria-hidden="true">2025 · 10 · 28 · San Francisco City Hall</div>
 </section>
 
+<!-- ══════════ SF → INFO BRIDGE ══════════ -->
+<div class="sf-info-bridge" aria-hidden="true">
+  <div class="sf-info-bridge-line"></div>
+  <div class="sf-info-bridge-text">
+    2025 在舊金山我們先簽了字。<br/>
+    2026 在桃園，想跟你一起再說一次。
+  </div>
+</div>
+
 <!-- ══════════ INFO ══════════ -->
-<section id="info">
+<section id="info" aria-label="婚禮資訊">
 <div class="info-inner">
 <div class="sec-head">
-<span class="sec-eyebrow">Wedding Day</span>
+<span class="sec-eyebrow" aria-hidden="true">Wedding Day</span>
 <h2 class="sec-title">婚禮資訊</h2>
-<div class="sec-rule"><span></span><i></i><span></span></div>
+<div class="sec-rule" aria-hidden="true"><span></span><i></i><span></span></div>
 </div>
 <div style="margin-top:56px;">
 <div class="scene-inner" style="max-width:520px;margin:0 auto;">
-<div class="sched-track">
-<div class="sched-row">
-<div class="sched-t"><div class="time-big">11:00</div><div class="time-sm">上午</div></div>
+<div class="sched-track" role="list" aria-label="當天流程">
+<div class="sched-date">
+<span class="sched-date-day">Sunday</span>
+<span class="sched-date-full">December 27, 2026</span>
+</div>
+<div class="sched-row ceremony-only" style="display:none" role="listitem">
+<div class="sched-t" aria-hidden="true"><div class="time-big">10:40</div><div class="time-sm">上午</div></div>
+<div><div class="sched-ev">賓客入場開始</div><div class="sched-loc">池畔教堂</div></div>
+<span class="sr-only">上午十點四十分，賓客入場開始，地點：池畔教堂</span>
+</div>
+<div class="sched-row ceremony-only" style="display:none" role="listitem">
+<div class="sched-t" aria-hidden="true"><div class="time-big">11:00</div><div class="time-sm">上午</div></div>
 <div><div class="sched-ev">證婚儀式</div><div class="sched-loc">池畔教堂</div></div>
+<span class="sr-only">上午十一點，證婚儀式，地點：池畔教堂</span>
 </div>
-<div class="sched-row">
-<div class="sched-t"><div class="time-big">11:30</div><div class="time-sm">上午</div></div>
+<div class="sched-row no-ceremony-only" role="listitem">
+<div class="sched-t" aria-hidden="true"><div class="time-big">11:30</div><div class="time-sm">上午</div></div>
 <div><div class="sched-ev">賓客入場 · 迎賓</div><div class="sched-loc">巴洛克廳</div></div>
+<span class="sr-only">上午十一點三十分，賓客入場，地點：巴洛克廳</span>
 </div>
-<div class="sched-row">
-<div class="sched-t"><div class="time-big">12:00</div><div class="time-sm">中午</div></div>
+<div class="sched-row" role="listitem">
+<div class="sched-t" aria-hidden="true"><div class="time-big">12:00</div><div class="time-sm">中午</div></div>
 <div><div class="sched-ev">午宴開始</div><div class="sched-loc">巴洛克廳</div></div>
+<span class="sr-only">中午十二點，午宴開始，地點：巴洛克廳</span>
 </div>
-<div class="sched-row">
-<div class="sched-t"><div class="time-big">14:30</div><div class="time-sm">午後</div></div>
+<div class="sched-row" role="listitem">
+<div class="sched-t" aria-hidden="true"><div class="time-big">14:30</div><div class="time-sm">午後</div></div>
 <div><div class="sched-ev">送客 · 合影留念</div><div class="sched-loc"></div></div>
+<span class="sr-only">下午兩點三十分，送客與合影留念</span>
 </div>
 </div>
 </div>
 </div>
 <div class="info-grid" style="margin-top:48px;">
 <div class="info-card scene-inner">
-<span class="info-tag">Ceremony &amp; Reception</span>
+<span class="info-tag" aria-hidden="true">Ceremony &amp; Reception</span>
 <div class="info-name">皇家薇庭婚宴會館<br/>巴洛克廳</div>
 <div class="info-row">
-<svg fill="none" height="13" viewbox="0 0 24 24" width="13"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="#b07850" opacity=".7"></path></svg>
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#b07850" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" style="opacity:.78;flex-shrink:0;margin-top:3px;" aria-hidden="true"><path d="M12 21s-7-7-7-12a7 7 0 0 1 14 0c0 5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>
 <span class="info-detail">330 桃園市桃園區莊敬路二段 369 號</span>
 </div>
-<div class="info-row">
-<svg fill="none" height="13" viewbox="0 0 24 24" width="13"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z" fill="#b07850" opacity=".7"></path></svg>
-<span class="info-detail">2026 年 12 月 27 日（日）<br/>10:30 開始入場</span>
-</div>
-<a class="map-link" href="https://www.google.com/maps/search/?api=1&query=330桃園市桃園區莊敬路二段369號+皇家薇庭婚宴會館" rel="noopener" target="_blank">
-<svg fill="none" height="12" viewbox="0 0 24 24" width="12"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z" fill="#8fa882"></path></svg>
+<a class="map-link" href="https://www.google.com/maps/search/?api=1&query=330桃園市桃園區莊敬路二段369號+皇家薇庭婚宴會館" rel="noopener" target="_blank" aria-label="在 Google 地圖開啟皇家薇庭婚宴會館">
+<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8fa882" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4l-6 2v15l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v15M15 6v15"/></svg>
           開啟 Google 地圖
         </a>
 </div>
 <div class="info-card scene-inner">
-<span class="info-tag">Parking &amp; Transport</span>
+<span class="info-tag" aria-hidden="true">Parking &amp; Transport</span>
 <div class="info-name">交通與停車</div>
+
+<div class="park-note">皇家薇庭停車場施工中，車位比平常少，建議依下方順序選擇停車場。</div>
+
+<div class="park-opt">
+<div class="park-opt-head">
+<span class="park-opt-num" aria-hidden="true">1</span>
+<span class="park-opt-name">皇家薇庭停車場</span>
+<span class="park-opt-tag">第一選擇</span>
+</div>
+<div class="park-opt-desc">免費，就在會館。比較早到的話通常停得到。</div>
+<a class="park-opt-map" href="https://maps.app.goo.gl/wfnfSGjAUWMpZ4EKA" target="_blank" rel="noopener" aria-label="在 Google 地圖開啟皇家薇庭停車場">在地圖開啟 →</a>
+</div>
+
+<div class="park-opt">
+<div class="park-opt-head">
+<span class="park-opt-num" aria-hidden="true">2</span>
+<span class="park-opt-name">中路四號社會住宅停車場</span>
+<span class="park-opt-tag">配合停車場</span>
+</div>
+<div class="park-opt-desc">
+比較晚到、或會館停滿的話，建議停這裡。<br/>
+開車到會館約 10 分鐘，車位 262 格。<br/>
+停車費每小時 20 元，當日最高 120 元。<br/>
+門口有接駁車直達會館，約 10–15 分鐘一班：<br/>
+去程 11:00–13:10｜回程 14:30–16:00<br/>
+11:30 以後等車的人會比較多，建議 11:30 前到。
+</div>
+<a class="park-opt-map" href="https://maps.app.goo.gl/fzUS66VopwvTnAAi6" target="_blank" rel="noopener" aria-label="在 Google 地圖開啟中路四號社會住宅停車場">在地圖開啟 →</a>
+</div>
+
+<div class="park-opt">
+<div class="park-opt-head">
+<span class="park-opt-num" aria-hidden="true">3</span>
+<span class="park-opt-name">寶慶路停車場</span>
+</div>
+<div class="park-opt-desc">
+不介意走一小段路的話也可以停這裡。<br/>
+開車到會館約 3 分鐘，走路約 10 分鐘，<br/>
+沒有接駁車，也可以搭計程車到會館。
+</div>
+<a class="park-opt-map" href="https://maps.app.goo.gl/kn2P48omR7MCMKUCA" target="_blank" rel="noopener" aria-label="在 Google 地圖開啟寶慶路停車場">在地圖開啟 →</a>
+</div>
+
+<div class="park-carpool">車位有限，如果方便的話<br/>很鼓勵您和親友共乘一台車過來 ✦</div>
+
+<div class="park-transit-head">大眾運輸</div>
+<div class="tx-row">
+<svg class="tx-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10a2 2 0 0 1 2 2v10a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V6a2 2 0 0 1 2-2z"/><path d="M5 11h14M9 19l-2 2M15 19l2 2"/><circle cx="9" cy="15" r=".7" fill="currentColor"/><circle cx="15" cy="15" r=".7" fill="currentColor"/></svg>
+<span class="info-detail">桃園火車站｜搭計程車到會館約 15 分鐘</span>
+</div>
+<div class="tx-row">
+<svg class="tx-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M5 12v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6M7 12V7a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v5"/><circle cx="8" cy="16" r="1"/><circle cx="16" cy="16" r="1"/></svg>
+<span class="info-detail">高鐵桃園站｜搭計程車到會館約 20 分鐘</span>
+</div>
+</div>
+<div class="info-card scene-inner">
+<span class="info-tag" aria-hidden="true">Dress Code</span>
+<div class="info-name">著裝建議</div>
 <div class="info-row">
-<span class="info-detail">🚗 開車｜可直接導航，現場備有停車空間<br/>停車位置有限，建議提早抵達</span>
+<span class="info-detail">婚禮色調是溫暖自然的米色與夕陽感色系，歡迎一起融入這個氛圍。</span>
+</div>
+<div class="dress-swatches" aria-hidden="true">
+  <div class="dress-swatch" style="background:radial-gradient(circle at 35% 30%, #ffffff, #faf5ed 55%, #ede4d2 100%);" title="米白"></div>
+  <div class="dress-swatch" style="background:radial-gradient(circle at 35% 30%, #f0debf, #e4ceaa 55%, #d4ba90 100%);" title="小麥"></div>
+  <div class="dress-swatch" style="background:radial-gradient(circle at 35% 30%, #d4a878, #c89660 55%, #b48048 100%);" title="暖橘"></div>
+  <div class="dress-swatch" style="background:radial-gradient(circle at 35% 30%, #c08d68, #b07850 55%, #98623c 100%);" title="陶土"></div>
+  <div class="dress-swatch" style="background:radial-gradient(circle at 35% 30%, #a4ba98, #8fa882 55%, #758f6c 100%);" title="草木綠"></div>
 </div>
 <div class="info-row">
-<span class="info-detail">🚆 大眾運輸｜機場捷運 A8 長庚醫院站 → 計程車約 10–15 分鐘<br/>台鐵 桃園站 → 計程車約 15–20 分鐘</span>
-</div>
-<div style="margin-top:16px;padding:14px;background:rgba(245,237,216,.4);border:1px solid rgba(212,169,106,.14);">
-<div style="font-family:'Noto Sans TC',sans-serif;font-size:9px;letter-spacing:.2em;color:var(--warm);text-transform:uppercase;margin-bottom:7px;">著裝建議</div>
-<div style="font-size:12.5px;color:var(--muted);line-height:1.85;">
-            婚禮色調是溫暖自然的米色與夕陽感色系，<br/>歡迎一起融入這個氛圍。
-          </div>
+<span class="info-detail" style="font-size:12px;color:var(--dust);">✦ 建議：大地色、米色、柔橘、草木綠</span>
 </div>
 </div>
 </div>
 </div>
 </section>
 <!-- ══════════ RSVP ══════════ -->
-<section id="rsvp">
+<section id="rsvp" aria-label="聯絡我們">
 <div class="sec-head" style="margin-bottom:44px;">
-<span class="sec-eyebrow">RSVP</span>
-<h2 class="sec-title">回覆出席</h2>
-<div class="sec-rule"><span></span><i></i><span></span></div>
+<span class="sec-eyebrow" aria-hidden="true">Get In Touch</span>
+<h2 class="sec-title">與我們聯絡</h2>
+<div class="sec-rule" aria-hidden="true"><span></span><i></i><span></span></div>
 </div>
-<div class="rsvp-card scene-inner">
-<div class="success-msg" id="success-msg">
-<div class="success-ring">✦</div>
-<h3>感謝您的回覆</h3>
-<p>感謝您的回覆，我們會寄送確認信至您的信箱。</p>
-<p style="margin-top:1.4rem;font-size:13px;color:var(--muted);letter-spacing:.04em;line-height:2;">
-  別忘了加入我們的 LINE，婚禮資訊將在這裡更新 🤍<br/>
-  <span style="font-family:'Cormorant Garamond',serif;font-size:16px;color:var(--warm);letter-spacing:.1em;">@@29hfvlc</span>
-</p>
+
+<!-- 報名截止通知卡 -->
+<div class="rsvp-card scene-inner rsvp-closed" role="status" aria-label="報名已截止通知">
+  <div class="success-ring" aria-hidden="true">✦</div>
+  <h3 class="closed-title">我們已經完成報名了</h3>
+  <p class="closed-body">
+    很謝謝大家的熱情回覆，<br/>
+    線上 RSVP 已經關閉。
+  </p>
+  <p class="closed-body" style="margin-top:14px;">
+    如果你還想參加、<br/>
+    或原本回覆後有任何變動，<br/>
+    歡迎直接聯絡我們——<br/>
+    我們會盡力為你安排。
+  </p>
+
+  <div class="closed-divider" aria-hidden="true"></div>
+
+  <div class="closed-contact">
+    <div class="closed-contact-label">聯絡我們</div>
+    <a href="mailto:changchangder1227@gmail.com" class="closed-contact-link">
+      changchangder1227@gmail.com
+    </a>
+    <p class="closed-contact-note">或直接訊息給維哲 / 芝綾</p>
+  </div>
 </div>
-<form id="rsvp-form" onsubmit="handleRSVP(event)">
+
+<!-- 保留舊表單 (display:none) 讓 JS 不會噴錯 -->
+<form id="rsvp-form" onsubmit="handleRSVP(event)" novalidate aria-label="婚禮出席回覆表單" style="display:none !important;">
 <div class="f-grp">
-<label class="f-label">姓名 <span class="f-req">*</span></label>
-<input class="f-input" id="inp-name" placeholder="請輸入您的姓名" required="" type="text"/>
+<label class="f-label" for="inp-name">姓名 <span class="f-req" aria-hidden="true">*</span><span class="sr-only">（必填）</span></label>
+<input class="f-input" id="inp-name" placeholder="請輸入您的姓名" required aria-required="true" aria-describedby="err-name" type="text"/>
+<div class="field-error" id="err-name" role="alert" aria-live="polite">請填寫姓名</div>
 </div>
 <div class="f-grp">
-<label class="f-label">聯絡方式 <span class="f-req">*</span></label>
+<label class="f-label">聯絡方式 <span class="f-req" aria-hidden="true">*</span><span class="sr-only">（必填）</span></label>
 <div class="f-grid2">
-<input class="f-input" id="inp-email" placeholder="電子郵件" type="email" required/>
-<input class="f-input" id="inp-phone" placeholder="電話" type="tel"/>
+<input class="f-input" id="inp-email" placeholder="電子郵件" type="email" required aria-required="true" aria-label="電子郵件（必填）" aria-describedby="err-email"/>
+<input class="f-input" id="inp-phone" placeholder="電話" type="tel" aria-label="電話（選填）"/>
 </div>
+<div class="field-error" id="err-email" role="alert" aria-live="polite">請填寫電子郵件</div>
 </div>
-<div class="f-grp">
-<label class="f-label">與新人的關係 <span class="f-req">*</span></label>
+<div class="f-grp" role="group" aria-labelledby="lbl-rel">
+<div class="f-label" id="lbl-rel">與新人的關係 <span class="f-req" aria-hidden="true">*</span><span class="sr-only">（必填，請選擇一項）</span></div>
 <div class="choice-grid c2">
-<label class="choice"><input name="rel" required="" type="radio" value="男方親友"/><span class="c-dot"></span>男方親友</label>
-<label class="choice"><input name="rel" type="radio" value="女方親友"/><span class="c-dot"></span>女方親友</label>
-<label class="choice" style="grid-column:1/-1"><input name="rel" type="radio" value="共同朋友"/><span class="c-dot"></span>共同朋友</label>
+<label class="choice"><input name="rel" required aria-required="true" type="radio" value="男方親友"/><span class="c-dot" aria-hidden="true"></span>男方親友</label>
+<label class="choice"><input name="rel" type="radio" value="女方親友"/><span class="c-dot" aria-hidden="true"></span>女方親友</label>
+<label class="choice" style="grid-column:1/-1"><input name="rel" type="radio" value="共同朋友"/><span class="c-dot" aria-hidden="true"></span>共同朋友</label>
 </div>
+<div class="choice-group-error" id="err-rel" role="alert" aria-live="polite">請選擇與新人的關係</div>
 </div>
-<div class="f-grp">
-<label class="f-label">是否出席 <span class="f-req">*</span></label>
+<div class="f-grp" role="group" aria-labelledby="lbl-attend">
+<div class="f-label" id="lbl-attend">是否出席 <span class="f-req" aria-hidden="true">*</span><span class="sr-only">（必填，請選擇一項）</span></div>
 <div class="attend-grid">
 <label class="attend">
-<input id="att-yes" name="attend" onchange="toggleAttend(true)" required="" type="radio" value="yes"/>
-<span class="attend-icon">🥂</span>
+<input id="att-yes" name="attend" onchange="toggleAttend(true)" required aria-required="true" type="radio" value="yes"/>
+<svg class="attend-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6l-.5 7a2.5 2.5 0 0 1-5 0L9 4z"/><path d="M12 13v6M9 19h6"/><path d="M16 6c1.5 0 2.5 1 2.5 2.5"/></svg>
 <span class="attend-text">會參加</span>
 <span class="attend-sub">期待與您相見</span>
 </label>
 <label class="attend">
 <input id="att-no" name="attend" onchange="toggleAttend(false)" type="radio" value="no"/>
-<span class="attend-icon">🙏</span>
+<svg class="attend-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.5-9-9.5C2 6.5 5 4 8 4c1.7 0 3 1 4 2.5C13 5 14.3 4 16 4c3 0 6 2.5 5 6.5-2 5-9 9.5-9 9.5z"/></svg>
 <span class="attend-text">不克出席</span>
 <span class="attend-sub">感謝您的心意</span>
 </label>
 </div>
 </div>
 <div class="cond" id="att-fields">
-<div class="f-grp">
-<label class="f-label">同行人數（含本人）<span class="f-req"> *</span></label>
+<div class="f-grp ceremony-only" id="ceremony-field" style="display:none" role="group" aria-labelledby="lbl-ceremony">
+<div class="f-label" id="lbl-ceremony">是否參加證婚 <span class="sr-only">（選填，11點，池畔教堂）</span><span aria-hidden="true" style="font-size:11px;color:var(--dust);letter-spacing:.02em;font-family:'Cormorant Garamond',serif;font-style:italic;">11:00 · 池畔教堂</span></div>
+<div class="attend-grid">
+<label class="attend">
+<input name="ceremony" type="radio" value="yes"/>
+<svg class="attend-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M10 5h4"/><path d="M5 20V12l7-5 7 5v8"/><path d="M5 20h14"/><path d="M10 20v-4a2 2 0 0 1 4 0v4"/></svg>
+<span class="attend-text">是</span>
+</label>
+<label class="attend">
+<input name="ceremony" type="radio" value="no" checked/>
+<svg class="attend-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M7 11a3 3 0 0 1-3-3V3M7 11v10"/><path d="M16 3c-1.5 0-3 2-3 5s1.5 4 3 4v9"/></svg>
+<span class="attend-text">否</span>
+</label>
+</div>
+</div>
+<div class="f-grp" role="group" aria-labelledby="lbl-count">
+<div class="f-label" id="lbl-count">同行人數（含本人）<span class="f-req" aria-hidden="true"> *</span><span class="sr-only">（必填，請選擇出席人數）</span></div>
 <div class="num-row">
-<label class="num-pill"><input name="count" onchange="toggleGuests(false)" type="radio" value="1" required/>1</label>
-<label class="num-pill"><input name="count" onchange="toggleGuests(true)" type="radio" value="2"/>2</label>
-<label class="num-pill"><input name="count" onchange="toggleGuests(true)" type="radio" value="3"/>3</label>
-<label class="num-pill"><input name="count" onchange="toggleGuests(true)" type="radio" value="4+"/>4+</label>
+<label class="num-pill"><input name="count" onchange="updateGuestFields(1)" type="radio" value="1" required aria-label="1人"/>1</label>
+<label class="num-pill"><input name="count" onchange="updateGuestFields(2)" type="radio" value="2" aria-label="2人"/>2</label>
+<label class="num-pill"><input name="count" onchange="updateGuestFields(3)" type="radio" value="3" aria-label="3人"/>3</label>
+<label class="num-pill"><input name="count" onchange="updateGuestFields(4)" type="radio" value="4" aria-label="4人"/>4</label>
 </div>
 </div>
-<div class="cond f-grp" id="guest-field">
-<label class="f-label">同行賓客姓名</label>
-<input class="f-input" id="inp-guests" placeholder="請輸入同行賓客的姓名" type="text"/>
+<div id="guest-fields-container" aria-live="polite" aria-label="各位賓客姓名與飲食欄位"></div>
 </div>
 <div class="f-grp">
-<label class="f-label">飲食禁忌</label>
-<div class="choice-grid c2">
-<label class="choice"><input name="diet" type="radio" value="無"/><span class="c-dot"></span>無</label>
-<label class="choice"><input name="diet" type="radio" value="素食（蛋奶素）"/><span class="c-dot"></span>素食（蛋奶素）</label>
-<label class="choice"><input name="diet" type="radio" value="全素"/><span class="c-dot"></span>全素</label>
-<label class="choice"><input name="diet" onchange="toggleDiet(true)" type="radio" value="其他"/><span class="c-dot"></span>其他</label>
-</div>
-<div class="cond" id="diet-other" style="margin-top:8px">
-<input class="f-input" id="inp-diet" placeholder="例：不吃牛、海鮮過敏、清真飲食…" type="text"/>
-</div>
-</div>
+<label class="f-label" for="inp-needs">特殊需求</label>
+<textarea class="f-input" id="inp-needs" placeholder="例如：兒童座椅、行動不便、孕婦哺乳等&#10;讓我們事前為你準備（選填）" rows="2" style="resize:vertical;min-height:60px;" aria-label="特殊需求（選填）"></textarea>
 </div>
 <div class="f-grp">
-<label class="f-label">給新人的話</label>
-<textarea class="f-input" id="inp-msg" placeholder="留一句祝福，或任何你想說的話…" rows="3" style="resize:vertical;min-height:76px;"></textarea>
+<label class="f-label" for="inp-msg">給新人的話</label>
+<textarea class="f-input" id="inp-msg" placeholder="你還記得對我們的第一印象嗎？&#10;或是任何想說的話 ✦" rows="3" style="resize:vertical;min-height:76px;" aria-label="給新人的話（選填）"></textarea>
 </div>
 <div class="submit-wrap">
-<button class="btn-submit" type="submit">送出回覆</button>
+<button class="btn-submit" type="submit" aria-label="送出出席回覆">送出回覆</button>
 </div>
-<p class="form-note">回覆截止日期：2026 年 11 月 30 日</p>
+
 </form>
 </div>
 </section>
-<footer>
+<footer role="contentinfo" aria-label="頁尾">
 <div class="footer-logo">張維哲 &amp; 張芝綾</div>
-<div class="footer-date">2026 · 12 · 27 · 桃園 · 弓弓長長</div>
+<div class="footer-date"><time datetime="2026-12-27">2026 · 12 · 27</time> · 桃園 · 張張有你</div>
 <div class="footer-note">感謝你們來見證我們最美好的一刻</div>
 </footer>
 <script>
+/* ══ PASSWORD GATE ══ */
+(function(){
+  const PASSWORD = 'forever';
+  const STORAGE_KEY = 'cc_pw_ok';
+  const params = new URLSearchParams(window.location.search);
+
+  // Already authed in this session OR has invited bypass token
+  if (sessionStorage.getItem(STORAGE_KEY) === '1' || params.get('invited') === 'true') {
+    unlock(false);
+    return;
+  }
+
+  // focus input on load
+  window.addEventListener('load', () => {
+    const inp = document.getElementById('pw-input');
+    if (inp) setTimeout(() => inp.focus(), 300);
+  });
+
+  function unlock(animate) {
+    sessionStorage.setItem(STORAGE_KEY, '1');
+    document.body.classList.remove('pw-locked');
+    const gate = document.getElementById('pw-gate');
+    if (!gate) return;
+    if (animate) {
+      gate.classList.add('hide');
+      setTimeout(() => gate.remove(), 900);
+    } else {
+      gate.style.display = 'none';
+    }
+  }
+  window._pwUnlock = unlock;
+})();
+
+window.checkPassword = function(e) {
+  e.preventDefault();
+  const input = document.getElementById('pw-input');
+  const err = document.getElementById('pw-error');
+  const value = input.value.trim().toLowerCase();
+  if (value === 'forever') {
+    err.classList.remove('show');
+    window._pwUnlock(true);
+  } else {
+    input.classList.add('error');
+    err.classList.add('show');
+    setTimeout(() => input.classList.remove('error'), 500);
+    input.value = '';
+    input.focus();
+  }
+  return false;
+};
+
 /* ── NAV ── */
 window.addEventListener('scroll',()=>{
   document.getElementById('nav').classList.toggle('scrolled',window.scrollY>80);
@@ -1507,7 +2536,12 @@ document.querySelectorAll('.rsvp-card.scene-inner, #info .scene-inner:not(.info-
 // Fix #6: Present 區段獨立 observer
 const presentObs=new IntersectionObserver(entries=>{
   entries.forEach(e=>{
-    if(e.isIntersecting){ e.target.classList.add('visible'); presentObs.unobserve(e.target); }
+    if(e.isIntersecting){
+      e.target.classList.add('visible');
+      const sec = e.target.closest('#present');
+      if(sec) sec.classList.add('visible');
+      presentObs.unobserve(e.target);
+    }
   });
 },{threshold:0.1});
 document.querySelectorAll('.present-reveal').forEach(el=>presentObs.observe(el));
@@ -1520,6 +2554,14 @@ const sfObs=new IntersectionObserver(entries=>{
 },{threshold:0.08});
 const sfSection=document.getElementById('sf-cityhall');
 if(sfSection) sfObs.observe(sfSection);
+
+/* ── SF → INFO bridge reveal ── */
+const bridgeObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){ e.target.classList.add('visible'); bridgeObs.unobserve(e.target); }
+  });
+},{threshold:0.4});
+document.querySelectorAll('.sf-info-bridge').forEach(el=>bridgeObs.observe(el));
 
 /* ── AMBIENT DOTS: activate when scene visible ── */
 const ambientObs=new IntersectionObserver(entries=>{
@@ -1536,9 +2578,11 @@ window.addEventListener('scroll',()=>{
   if(!ticking){
     requestAnimationFrame(()=>{
       const sy=window.scrollY;
-      // hero parallax
-      const heroImg=document.querySelector('.hero-img');
-      if(heroImg) heroImg.style.transform=`scale(1.01) translateY(${sy*0.03}px)`;
+      // hero parallax — bg slides slower, couple slightly faster for depth
+      const heroBg=document.querySelector('.hero-bg');
+      if(heroBg) heroBg.style.transform=`scale(1.01) translateY(${sy*0.025}px)`;
+      const heroCouple=document.querySelector('.hero-couple');
+      if(heroCouple && window.innerWidth > 680) heroCouple.style.transform=`translateX(-50%) translateY(${sy*0.05}px)`;
       // per-scene parallax bg
       document.querySelectorAll('.parallax-bg').forEach(bg=>{
         const speed=parseFloat(bg.dataset.speed)||0.06;
@@ -1553,40 +2597,252 @@ window.addEventListener('scroll',()=>{
 });
 
 
+/* ── MOBILE PHOTO AUTO-ADVANCE + DOTS ── */
+(function(){
+  const frameObservers = new Map();
+
+  function initDots(){
+    document.querySelectorAll('.mobile-dots').forEach(d=>d.remove());
+    frameObservers.forEach(obs=>obs.disconnect());
+    frameObservers.clear();
+    if(window.innerWidth > 900) return;
+
+    document.querySelectorAll('.scene-sticky-block .scene-media-frame').forEach(frame=>{
+      const stack = frame.querySelector('.scene-photo-stack');
+      if(!stack) return;
+      const items = [...stack.querySelectorAll('.scene-photo-item')];
+      if(items.length <= 1) return;
+
+      // Dot indicators
+      const dots = document.createElement('div');
+      dots.className = 'mobile-dots';
+      items.forEach((_,i)=>{
+        const btn = document.createElement('button');
+        btn.className = 'mobile-dot'+(i===0?' active':'');
+        btn.setAttribute('aria-label','照片 '+(i+1));
+        dots.appendChild(btn);
+      });
+      frame.insertAdjacentElement('afterend', dots);
+
+      let current = 0;
+      let autoTimer = null;
+
+      function updateDots(idx){
+        dots.querySelectorAll('.mobile-dot').forEach((d,i)=>d.classList.toggle('active',i===idx));
+      }
+
+      function goTo(idx){
+        const w = stack.offsetWidth;
+        if(!w) return; // layout 還沒完成，跳過
+        current = ((idx % items.length) + items.length) % items.length;
+        stack.scrollTo({left: w * current, behavior:'smooth'});
+        updateDots(current);
+      }
+
+      function stopAuto(){ clearTimeout(autoTimer); autoTimer = null; }
+
+      function startAuto(initialDelay){
+        stopAuto();
+        if(!stack.offsetWidth) return; // layout 未完成，跳過
+        // 先等 initialDelay（讓使用者看清楚第一張），再開始自動切換
+        const delay = initialDelay !== undefined ? initialDelay : 2000;
+        autoTimer = setTimeout(function tick(){
+          goTo(current + 1);
+          autoTimer = setTimeout(tick, 5500); // 後續每 5.5 秒切一次
+        }, delay);
+      }
+
+      // 進入 viewport 時才開始自動播放
+      // 用 rootMargin 縮小判斷區，避免 sticky scroll 反覆 toggle visible
+      let isVisible = false;
+      const observer = new IntersectionObserver(entries=>{
+        entries.forEach(e=>{
+          const wasVisible = isVisible;
+          isVisible = e.isIntersecting;
+          if(isVisible && !wasVisible) startAuto(2500); // 進場停 2.5 秒
+          else if(!isVisible && wasVisible) stopAuto();
+        });
+      },{
+        threshold: 0.4,
+        rootMargin: '-20% 0px -20% 0px' // 縮小判斷區到視窗中間 60%
+      });
+      observer.observe(frame);
+      frameObservers.set(frame, observer);
+      stack.addEventListener('scroll',()=>{
+        const idx = Math.round(stack.scrollLeft / Math.max(1, stack.offsetWidth));
+        if(idx !== current){ current = idx; updateDots(current); }
+      },{passive:true});
+
+      // touch 時暫停，放開後若仍在視野內才恢復
+      stack.addEventListener('touchstart',()=>stopAuto(),{passive:true});
+      stack.addEventListener('touchend',()=>{ if(isVisible) startAuto(6000); },{passive:true});
+
+      // 點 dot → 跳到該張
+      dots.querySelectorAll('.mobile-dot').forEach((d,i)=>{
+        d.addEventListener('click',()=>{ stopAuto(); goTo(i); startAuto(6000); });
+      });
+    });
+  }
+
+  window.addEventListener('load', ()=>{ requestAnimationFrame(()=>{ requestAnimationFrame(initDots); }); });
+  let resizeTimer;
+  window.addEventListener('resize',()=>{ clearTimeout(resizeTimer); resizeTimer=setTimeout(initDots,300); });
+})();
+
 /* ── RSVP ── */
 function toggleAttend(yes){document.getElementById('att-fields').classList.toggle('show',yes);}
-function toggleGuests(show){document.getElementById('guest-field').classList.toggle('show',show);}
-function toggleDiet(show){document.getElementById('diet-other').classList.toggle('show',show);}
-document.querySelectorAll('input[name="diet"]').forEach(r=>{
-  r.addEventListener('change',function(){toggleDiet(this.value==='其他');});
-});
 
-const SHEET_URL='https://script.google.com/macros/s/AKfycbxg_EGmtljW9ygih_KC3rCLQr9UlD0X4EH1NHVTzn4TjRMpP_uFSJvIxW2Wfj1rdkN9ag/exec';
+/* 動態產生每位賓客的姓名+飲食欄位 */
+function updateGuestFields(count){
+  const container = document.getElementById('guest-fields-container');
+  container.innerHTML = '';
+
+  const dietOptions = ['無','素食（蛋奶素）','全素','其他'];
+
+  for(let i = 0; i < count; i++){
+    const isFirst = i === 0;
+    const label = isFirst ? '本人' : `同行賓客 第${i + 1}位`;
+    const blockLabel = isFirst ? '本人資料' : `同行賓客第 ${i + 1} 位資料`;
+    const nameId = isFirst ? 'inp-name-0' : `inp-name-${i}`;
+    const dietName = `diet-${i}`;
+    const dietOtherId = `diet-other-${i}`;
+    const dietGroupId = `diet-group-${i}`;
+
+    const block = document.createElement('div');
+    block.className = 'f-grp guest-block';
+    block.setAttribute('role', 'group');
+    block.setAttribute('aria-label', blockLabel);
+    block.style.cssText = 'border:1px solid rgba(212,169,106,.14);padding:16px;margin-bottom:14px;';
+    block.innerHTML = `
+      <div style="font-family:'Noto Sans TC',sans-serif;font-size:9.5px;letter-spacing:.22em;color:var(--warm);text-transform:uppercase;margin-bottom:12px;" aria-hidden="true">${label}</div>
+      <div class="f-grp" style="margin-bottom:12px;">
+        <label class="f-label" for="${nameId}">${isFirst ? '本人姓名' : `同行賓客第 ${i+1} 位姓名`}${isFirst ? ' <span class="f-req" aria-hidden="true">*</span>' : ''}</label>
+        <input class="f-input" id="${nameId}" name="guestName${i}"
+          placeholder="請輸入姓名" type="text"
+          aria-label="${isFirst ? '本人姓名（必填）' : `同行賓客第 ${i+1} 位姓名`}"
+          ${isFirst ? 'required aria-required="true"' : ''}/>
+      </div>
+      <div class="f-grp" style="margin-bottom:0;" role="group" id="${dietGroupId}" aria-labelledby="${dietGroupId}-label">
+        <div class="f-label" id="${dietGroupId}-label">${isFirst ? '本人飲食禁忌' : `同行賓客第 ${i+1} 位飲食禁忌`}</div>
+        <div class="choice-grid c2">
+          ${dietOptions.map(opt => `
+            <label class="choice">
+              <input name="${dietName}" type="radio" value="${opt}" ${opt==='無'?'checked':''}
+                aria-label="${opt==='無' ? '無飲食限制' : opt}"
+                ${opt==='其他'?`onchange="document.getElementById('${dietOtherId}').classList.toggle('show',true)"`:''}
+                onchange="if(this.value!=='其他') document.getElementById('${dietOtherId}').classList.remove('show')"/>
+              <span class="c-dot" aria-hidden="true"></span>${opt}
+            </label>`).join('')}
+        </div>
+        <div class="cond" id="${dietOtherId}" style="margin-top:8px">
+          <input class="f-input" name="dietNote${i}"
+            placeholder="例：不吃牛、海鮮過敏…" type="text"
+            aria-label="${isFirst ? '本人飲食禁忌備註' : `同行賓客第 ${i+1} 位飲食禁忌備註`}"/>
+        </div>
+      </div>
+    `;
+    container.appendChild(block);
+  }
+
+  // 第一位賓客姓名同步主表單的 inp-name
+  if(count >= 1){
+    const first = document.getElementById('inp-name-0');
+    const main  = document.getElementById('inp-name');
+    if(first && main){
+      first.value = main.value;
+      first.addEventListener('input', ()=>{ main.value = first.value; });
+      main.addEventListener('input', ()=>{ first.value = main.value; });
+    }
+  }
+}
+
+// 初始化：預設1人
+updateGuestFields(1);
+
+/* 驗證 + 送出 */
+const SHEET_URL='https://script.google.com/macros/s/AKfycbwGNDIJA0rYUuBKGR6ElWrA_B0G9EFN-Ytg4jD74FmMhaYqoMX7ehgwDZUfxv7VXTVTzQ/exec';
+
 async function handleRSVP(e){
   e.preventDefault();
-  const btn=document.querySelector('.btn-submit');
-  btn.textContent='傳送中…';btn.disabled=true;
-  const dietEl=document.querySelector('input[name="diet"]:checked');
-  const diet=dietEl?.value==='其他'?document.getElementById('inp-diet').value:(dietEl?.value||'');
-  const data={
-    timestamp:new Date().toLocaleString('zh-TW'),
-    name:document.getElementById('inp-name').value,
-    email:document.getElementById('inp-email').value,
-    phone:document.getElementById('inp-phone').value,
-    relation:document.querySelector('input[name="rel"]:checked')?.value||'',
-    attend:document.getElementById('att-yes').checked?'會參加':'不克出席',
-    count:document.querySelector('input[name="count"]:checked')?.value||'',
-    guests:document.getElementById('inp-guests').value,
-    diet,
-    message:document.getElementById('inp-msg').value,
-  };
-  if(SHEET_URL){
-    try{await fetch(SHEET_URL,{method:'POST',mode:'no-cors',body:JSON.stringify(data)});}
-    catch(err){console.warn(err);}
-  } else {
-    console.log('RSVP (dev):',data);
-    await new Promise(r=>setTimeout(r,700));
+
+  // 清除舊錯誤
+  document.querySelectorAll('.field-error,.choice-group-error').forEach(el=>el.classList.remove('show'));
+  document.querySelectorAll('.f-input.error').forEach(el=>el.classList.remove('error'));
+
+  let hasError = false;
+
+  // 姓名
+  const nameEl = document.getElementById('inp-name');
+  if(!nameEl.value.trim()){
+    nameEl.classList.add('error');
+    document.getElementById('err-name').classList.add('show');
+    hasError = true;
   }
+
+  // Email
+  const emailEl = document.getElementById('inp-email');
+  if(!emailEl.value.trim()){
+    emailEl.classList.add('error');
+    document.getElementById('err-email').classList.add('show');
+    hasError = true;
+  }
+
+  // 關係
+  if(!document.querySelector('input[name="rel"]:checked')){
+    document.getElementById('err-rel').classList.add('show');
+    hasError = true;
+  }
+
+  // 出席
+  if(!document.querySelector('input[name="attend"]:checked')){
+    hasError = true;
+  }
+
+  if(hasError){
+    // 捲到第一個錯誤
+    const firstErr = document.querySelector('.field-error.show, .choice-group-error.show, .f-input.error');
+    if(firstErr) firstErr.scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+
+  const btn = document.querySelector('.btn-submit');
+  btn.textContent = '傳送中…'; btn.disabled = true;
+
+  const isYes = document.getElementById('att-yes').checked;
+  const count = parseInt(document.querySelector('input[name="count"]:checked')?.value) || 1;
+
+  // 蒐集每位賓客資料
+  const guests = [];
+  for(let i = 0; i < count; i++){
+    const nameInput = document.getElementById(i===0 ? 'inp-name-0' : `inp-name-${i}`);
+    const dietEl = document.querySelector(`input[name="diet-${i}"]:checked`);
+    const dietVal = dietEl?.value || '無';
+    const dietNoteInput = document.querySelector(`input[name="dietNote${i}"]`);
+    guests.push({
+      name: nameInput?.value || '',
+      diet: dietVal === '其他' ? '其他' : dietVal,
+      dietNote: dietVal === '其他' ? (dietNoteInput?.value || '') : '',
+    });
+  }
+
+  const data = {
+    name:     document.getElementById('inp-name').value,
+    email:    document.getElementById('inp-email').value,
+    phone:    document.getElementById('inp-phone').value,
+    relation: document.querySelector('input[name="rel"]:checked')?.value || '',
+    attend:   isYes ? 'yes' : 'no',
+    ceremony: isYes ? (document.querySelector('input[name="ceremony"]:checked')?.value || 'no') : '',
+    guests:   isYes ? count : '',
+    guestDetails: isYes ? JSON.stringify(guests) : '',
+    needs:    document.getElementById('inp-needs').value,
+    message:  document.getElementById('inp-msg').value,
+  };
+
+  if(SHEET_URL){
+    try{ await fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}); }
+    catch(err){ console.warn(err); }
+  }
+
   document.getElementById('rsvp-form').style.display='none';
   document.getElementById('success-msg').classList.add('show');
   document.getElementById('rsvp').scrollIntoView({behavior:'smooth',block:'center'});
@@ -1651,7 +2907,7 @@ async function handleRSVP(e){
 
     // 用 sticky 區塊真正可停留的區間來算 progress，
     // 避免還沒切到第二、三張，整個 section 就先被滑走。
-    const stickyTop = 92;
+    const stickyTop = 60;
     const stickyInner = block.querySelector('.scene-sticky-inner');
     const stickyHeight = stickyInner ? stickyInner.offsetHeight : vh;
     const availableRange = Math.max(1, block.offsetHeight - stickyHeight - stickyTop);
@@ -1697,12 +2953,14 @@ async function handleRSVP(e){
       if (progress >= t2) index = Math.min(2, s.items.length - 1);
       else if (progress >= t1) index = Math.min(1, s.items.length - 1);
 
-      if (block.id === 'scene-mrt') {
-        const switchPoint = parseFloat((block.dataset.switch || '0.52').split(',')[0]);
-        block.classList.toggle('is-switched', progress >= switchPoint);
-        setActive(s.items, progress >= switchPoint ? 1 : 0);
-      } else {
-        setActive(s.items, index);
+      if (!isMobile) {
+        if (block.id === 'scene-mrt') {
+          const switchPoint = parseFloat((block.dataset.switch || '0.52').split(',')[0]);
+          block.classList.toggle('is-switched', progress >= switchPoint);
+          setActive(s.items, progress >= switchPoint ? 1 : 0);
+        } else {
+          setActive(s.items, index);
+        }
       }
 
       const mediaShift = -18 * progress;
@@ -1727,6 +2985,50 @@ async function handleRSVP(e){
   });
 
   render();
+})();
+
+/* ── CEREMONY TOKEN ── */
+(function(){
+  const p = new URLSearchParams(window.location.search);
+  if(p.get('ceremony') === 'true'){
+    document.querySelectorAll('.ceremony-only').forEach(el => el.style.display = '');
+    document.querySelectorAll('.no-ceremony-only').forEach(el => el.style.display = 'none');
+  }
+  // 計算可見的 sched-row，第一個之外都加上分隔線
+  const visibleRows = [...document.querySelectorAll('.sched-row')]
+    .filter(r => r.style.display !== 'none');
+  visibleRows.forEach((row, i) => {
+    if(i > 0) row.classList.add('has-divider');
+  });
+})();
+
+/* ── HERO LOADER — wait for bg + couple before reveal ── */
+(function(){
+  const loader = document.getElementById('hero-loader');
+  const bgImg  = document.querySelector('.hero-bg');
+  const couple = document.querySelector('.hero-couple');
+  if(!loader || !bgImg || !couple) return;
+
+  let bgDone = false, coupleDone = false;
+
+  function tryReveal(){
+    if(!bgDone || !coupleDone) return;
+    bgImg.classList.add('loaded');
+    couple.classList.add('loaded');
+    loader.classList.add('done');
+  }
+
+  if(bgImg.complete)   { bgDone = true; }
+  else bgImg.addEventListener('load', ()=>{ bgDone = true; tryReveal(); }, {once:true});
+
+  if(couple.complete)  { coupleDone = true; }
+  else couple.addEventListener('load', ()=>{ coupleDone = true; tryReveal(); }, {once:true});
+
+  // If both already cached, reveal immediately
+  if(bgDone && coupleDone) tryReveal();
+
+  // Safety fallback — never block more than 5s
+  setTimeout(()=>{ bgDone = true; coupleDone = true; tryReveal(); }, 5000);
 })();
 
 </script>
