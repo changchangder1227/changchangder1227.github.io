@@ -443,6 +443,13 @@
     background: var(--cream); font-size: 12px; letter-spacing: 0.3em; box-sizing: border-box;
   }
 
+  .a-mates { margin-top: 28px; }
+  .a-mates-k { font-size: 12px; letter-spacing: 0.24em; color: var(--muted); margin-bottom: 10px; }
+  .a-mate { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--pencil); font-size: 16px; letter-spacing: 0.1em; }
+  .a-mate .where { font-size: 13px; color: var(--muted); letter-spacing: 0.08em; white-space: nowrap; }
+  .a-mate .where.diff { color: var(--terra); }
+  .sm-t.mate { box-shadow: 0 0 0 2px var(--terra); }
+
   @media (min-width: 900px) {
     .page { max-width: 960px; padding-left: 56px; padding-right: 56px; }
     .hello, .field-wrap { max-width: 368px; }
@@ -513,6 +520,7 @@
       <div class="a-prelude" id="prelude"></div>
       <div class="a-table" id="a-table"></div>
       <div class="a-dir" id="a-dir"></div>
+      <div class="a-mates" id="a-mates" style="display:none"></div>
     </div>
     <div class="seatmap" id="seatmap" role="img" aria-label="會場相對位置圖：上方舞台，下方入口"></div>
     <div class="a-note a-col">
@@ -627,7 +635,8 @@ function renderAnswer(data) {
     const tname = data.tableName || TABLE_NAMES[n] || '';
     tEl.innerHTML = '<div class="a-big"><span class="sm">第</span><span class="num">' + n +
       '</span><span class="sm">桌</span></div>' + (tname ? '<div class="a-tname">' + tname + '</div>' : '');
-    dirEl.textContent = drawSeatMap(mapEl, n);
+    const mates = Array.isArray(data.companions) ? data.companions.filter(c => c && c.name) : [];
+    dirEl.textContent = drawSeatMap(mapEl, n, mates.map(c => parseInt(c.table, 10)));
     mapEl.style.display = '';
   } else {
     tEl.textContent = data.table ? `第 ${data.table} 桌` : (data.note || '');
@@ -635,7 +644,24 @@ function renderAnswer(data) {
     mapEl.style.display = 'none';
   }
 
+  renderMates(data, parseInt(data.table, 10));
   document.getElementById('answer').classList.add('show');
+}
+
+// 同行者：後端回傳 companions = [{name, table}]；沒有就不顯示
+function renderMates(data, myTable) {
+  const box = document.getElementById('a-mates');
+  const mates = Array.isArray(data.companions) ? data.companions.filter(c => c && c.name) : [];
+  if (!mates.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
+  const esc = t => String(t).replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+  let html = '<div class="a-mates-k">你的同行者</div>';
+  mates.forEach(c => {
+    const t = parseInt(c.table, 10);
+    const where = !t ? '桌次待定' : (t === myTable ? '同桌' : '第 ' + t + ' 桌 · ' + (TABLE_NAMES[t] || ''));
+    html += '<div class="a-mate"><span>' + esc(c.name) + '</span><span class="where' + (t && t !== myTable ? ' diff' : '') + '">' + where + '</span></div>';
+  });
+  box.innerHTML = html;
+  box.style.display = '';
 }
 
 function renderNotFound(errCode) {
@@ -650,15 +676,16 @@ function renderNotFound(errCode) {
 const TABLE_NAMES = {1:'春暉',2:'青山',3:'風城',4:'竹塹',5:'春風',6:'歡笑',7:'起點',8:'諸羅',9:'菩提',10:'椰影',11:'椰林',12:'靜讀',13:'金蘭',14:'海灣',15:'紅杉',16:'新芽',17:'如斯',18:'巾幗',19:'棕櫚',20:'金熊',21:'峽谷',22:'光影',23:'誠毅',24:'神技',25:'留白'};
 // 每排由左到右：左外、左內、右內、右外（第 1 排最靠舞台）
 const TABLE_ROWS = [[1,2,3,4],[5,6,8,9],[10,11,12,13],[14,15,16,17],[18,19,20,21],[22,23,24,25]];
-function drawSeatMap(el, me) {
+function drawSeatMap(el, me, mates) {
+  mates = mates || [];
   const XS = [36, 112, 230, 306];               // 以 342 x 500 為基準
   const pct = (v, base) => (v / base * 100).toFixed(2) + '%';
   let html = '<div class="sm-stage">舞台<small>· 螢幕</small></div><div class="sm-aisle"></div>';
-  html += '<div class="sm-t main' + (me === 7 ? ' me' : '') + '" style="left:' + pct(268, 342) + ';top:' + pct(78, 500) + '">7 主桌</div>';
+  html += '<div class="sm-t main' + (me === 7 ? ' me' : (mates.indexOf(7) >= 0 ? ' mate' : '')) + '" style="left:' + pct(268, 342) + ';top:' + pct(78, 500) + '">7 主桌</div>';
   let dir = '舞台右前方的主桌';
   TABLE_ROWS.forEach((row, i) => row.forEach((n, j) => {
     const y = 140 + i * 56 + (j === 1 || j === 2 ? 24 : 0);
-    const cls = n === me ? ' me' : (n === 25 ? ' spare' : '');
+    const cls = n === me ? ' me' : (mates.indexOf(n) >= 0 ? ' mate' : (n === 25 ? ' spare' : ''));
     html += '<div class="sm-t' + cls + '" style="left:' + pct(XS[j], 342) + ';top:' + pct(y, 500) + '">' + n + '</div>';
     if (n === me) dir = '從入口往前第 ' + (6 - i) + ' 排・走道' + (j < 2 ? '左' : '右') + '側' + (j === 1 || j === 2 ? '（靠走道）' : '（靠牆）');
   }));
