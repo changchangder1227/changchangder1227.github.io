@@ -24,6 +24,9 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:2px solid var(--deep);outline-offset:2px}
 .main{width:100%;min-height:54px;border:0;border-radius:12px;background:var(--deep);color:#fff;font-size:17px;font-weight:500}
 .main:disabled{opacity:.6}
+.main.taxi{margin-top:10px;background:var(--green)}
+.tag{display:inline-block;font-size:14px;font-weight:400;line-height:1.5;padding:1px 10px;border-radius:12px;background:#efe4d1;color:#6b4226;margin-bottom:4px}
+.tag.t{background:#dfe8d9;color:#3f5535}
 .second{width:100%;min-height:50px;margin-top:10px;border:1px solid var(--deep);border-radius:12px;background:none;color:var(--deep);font-weight:500}
 #find{margin-top:18px}
 #find label{display:block;font-weight:500;margin-bottom:8px}
@@ -76,19 +79,20 @@ input::placeholder{color:#94887a}
 
   <main id="listView">
     <h1>回程，一起走</h1>
-    <p class="lead">找到順路的車，直接去那一桌找車主。</p>
+    <p class="lead">有順路的，直接去那一桌找人。沒有開車，也可以找人一起叫車去高鐵站。</p>
     <button class="main" id="open">我開車，有空位</button>
-    <button class="second" id="findOpen" aria-expanded="false" aria-controls="find">編輯我的車位</button>
+    <button class="main taxi" id="openTaxi">沒開車，找人一起叫車</button>
+    <button class="second" id="findOpen" aria-expanded="false" aria-controls="find">編輯我填的</button>
     <form id="find" hidden novalidate>
       <label for="findName">輸入你填寫時的姓名</label>
-      <div class="row"><input id="findName" maxlength="20" autocomplete="name"><button class="main" id="findGo">找我的車</button></div>
+      <div class="row"><input id="findName" maxlength="20" autocomplete="name"><button class="main" id="findGo">找出來</button></div>
       <p class="err" id="findErr" role="alert" hidden></p>
     </form>
-    <div class="bar"><h2>現在有位子的車</h2></div>
+    <div class="bar"><h2>現在可以一起走的</h2></div>
     <div class="chips" id="filter" role="group" aria-label="篩選方向"></div>
     <p class="status" id="status" role="status">載入中…</p>
     <div id="rides"></div>
-    <p class="foot">坐滿、出發，或過了出發時間 30 分鐘的車會自動從列表消失。上車前請再跟車主確認。喝了酒就別開車，搭車或叫代駕回家。</p>
+    <p class="foot">人數滿了、出發了，或過了出發時間 30 分鐘，就會自動從列表消失。出發前請再跟對方確認。喝了酒就別開車，搭車或叫代駕回家。</p>
   </main>
 
   <main id="formView" hidden>
@@ -97,7 +101,7 @@ input::placeholder{color:#94887a}
     <form id="form" novalidate>
       <div class="f"><label for="dest">目的地</label><input id="dest" maxlength="40" placeholder="例：台北車站、新竹市區" autocomplete="off"></div>
       <div class="f"><div class="lab">順路方向 <span class="hint">可以選多個，方便大家篩選</span></div><div class="chips" id="areas" role="group" aria-label="順路方向"></div></div>
-      <div class="f"><div class="lab">還可以載幾位</div><div style="display:flex;align-items:center;gap:16px"><button type="button" class="step" id="minus" aria-label="少一位">−</button><span class="num" id="n" aria-live="polite">3</span><button type="button" class="step" id="plus" aria-label="多一位">+</button></div></div>
+      <div class="f"><div class="lab"><span id="seatLab">還可以載幾位</span> <span class="hint" id="seatHint"></span></div><div style="display:flex;align-items:center;gap:16px"><button type="button" class="step" id="minus" aria-label="少一位">−</button><span class="num" id="n" aria-live="polite">3</span><button type="button" class="step" id="plus" aria-label="多一位">+</button></div></div>
       <div class="f"><label for="when">幾點出發 <span class="hint">之後還可以改；送客約 15:00 結束</span></label><select id="when"></select></div>
       <div class="f"><label for="name">姓名</label><input id="name" maxlength="20" autocomplete="name"></div>
       <div class="f"><label for="table">你坐第幾桌 <span class="hint">大家會到這桌找你</span></label><input id="table" inputmode="numeric" maxlength="2" placeholder="1–25" autocomplete="off"></div>
@@ -117,9 +121,11 @@ const AREAS = ['桃園高鐵站','桃園火車站','桃園其他','台北','新�
 const DAY = '2026-12-27', GRACE = 30 * 60000; // 過出發時間 30 分鐘自動隱藏
 const TIMES = []; for (let m = 12 * 60 + 30; m <= 21 * 60; m += 15) TIMES.push(String(m / 60 | 0).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'));
 const gone = r => Date.now() > new Date(`${DAY}T${r.when}:00+08:00`).getTime() + GRACE;
+const TAXI = '一起叫車'; // 沒有司機、揪人分攤車資：存在「方向」欄的第一個，後端不用改
+const isTaxi = r => r.areas.includes(TAXI);
 const POLL = 20000;
 const $ = id => document.getElementById(id);
-let rides = [], loaded = false, filter = '', busy = false, writes = 0, lastOk = null, seats = 3, picked = new Set(), draft = null, editing = null;
+let rides = [], loaded = false, filter = '', busy = false, writes = 0, lastOk = null, seats = 3, picked = new Set(), draft = null, editing = null, taxi = false;
 const nm = x => String(x).normalize('NFKC').replace(/\s+/g, '').toLowerCase();
 
 // mine[車的 id] = {token}（這支手機填的）或 {as: 姓名}（輸入姓名找到的）
@@ -131,6 +137,7 @@ const uid = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.
 const demoRides = [
   {id:'a',at:1,name:'範例車主 A',table:12,areas:['台北','新北'],dest:'台北車站',seats:3,when:'15:00',contact:'',note:'經過板橋，可以放人'},
   {id:'b',at:2,name:'範例車主 B',table:5,areas:['桃園高鐵站','新竹'],dest:'新竹市區',seats:1,when:'15:30',contact:'LINE: example',note:''},
+  {id:'d',at:4,name:'範例賓客 D',table:8,areas:[TAXI,'桃園高鐵站'],dest:'桃園高鐵站',seats:2,when:'15:15',contact:'',note:'要搭 16:20 的高鐵'},
   {id:'c',at:3,name:'範例車主 C',table:20,areas:['台中以南'],dest:'台中',seats:2,when:'14:45',contact:'',note:''}];
 
 async function call(body) {
@@ -186,12 +193,14 @@ function render() {
   if (!loaded) return;
   const list = rides.filter(r => mine[r.id] || (r.seats > 0 && !gone(r) && (!filter || r.areas.includes(filter))))
     .sort((a, b) => (!!mine[b.id] - !!mine[a.id]) || a.when.localeCompare(b.when) || b.at - a.at);
-  if (!list.length) box.append(el('p', 'empty', filter ? `還沒有往「${filter}」的車，看看其他方向或晚點再回來。` : '還沒有人放車。開車來的你，要不要當第一個？'));
+  if (!list.length) box.append(el('p', 'empty', filter ? `還沒有人往「${filter}」。你可以按上面的「找人一起叫車」，讓順路的人來找你。` : '還沒有人填。開車或想一起叫車的你，要不要當第一個？'));
   for (const r of list) {
     const c = el('article', 'ride' + (r.seats && !gone(r) ? '' : ' full'));
-    c.append(el('div', 'dest', '往 ' + r.dest));
+    const tx = isTaxi(r), dd = el('div', 'dest');
+    dd.append(el('span', 'tag' + (tx ? ' t' : ''), tx ? '一起叫車' : '有人開車'), el('br'), '往 ' + r.dest);
+    c.append(dd);
     const s = el('div', 'seats');
-    if (r.seats) s.append(el('b', '', r.seats), '個空位'); else s.append('已坐滿');
+    if (r.seats) s.append(el('b', '', r.seats), tx ? '還可加入' : '個空位'); else s.append(tx ? '人數已滿' : '已坐滿');
     c.append(s);
     const i = el('div', 'info');
     i.append(el('span', 'go', r.when + ' 出發'), el('br'), el('strong', '', r.name + (r.table ? `，第 ${r.table} 桌` : '')));
@@ -199,8 +208,8 @@ function render() {
     if (r.note) i.append(el('br'), r.note);
     c.append(i);
     if (mine[r.id]) {
-      const m = el('div', 'mine'); if (!r.seats || gone(r)) m.append(el('div', 'off', r.seats ? '已過出發時間，別人看不到了。還沒走就改時間。' : '已坐滿，別人看不到了。有空位再按 +。'));
-      m.append('我的車，剩');
+      const m = el('div', 'mine'); if (!r.seats || gone(r)) m.append(el('div', 'off', r.seats ? '已過出發時間，別人看不到了。還沒走就改時間。' : '人數已滿，別人看不到了。有空位再按 +。'));
+      m.append(tx ? '還可加入' : '我的車，剩');
       const b = (t, label, v) => { const x = el('button', 'step', t); x.setAttribute('aria-label', label); x.disabled = busy || v < 0 || v > 8; x.onclick = () => edit({action:'seats', id:r.id, seats:v}); return x; };
       m.append(b('−', '少一個空位', r.seats - 1), el('span', 'num', r.seats), b('+', '多一個空位', r.seats + 1));
       const t = el('select'); t.setAttribute('aria-label', '出發時間'); t.disabled = busy;
@@ -211,7 +220,7 @@ function render() {
       d.disabled = busy; let armed = false;
       d.onclick = () => { if (!armed) { armed = true; d.textContent = '確定，從列表拿掉'; return; } edit({action:'remove', id:r.id}); };
       const more = el('button', 'plain', '改目的地、桌號或其他內容'); more.disabled = busy; more.onclick = () => openForm(r);
-      acts.append(f, d); m.append(t, acts, more, el('div', 'tip', '換手機也能改：按上面的「編輯我的車位」，輸入姓名。')); c.append(m);
+      acts.append(f, d); m.append(t, acts, more, el('div', 'tip', '換手機也能改：按上面的「編輯我填的」，輸入姓名。')); c.append(m);
     }
     box.append(c);
   }
@@ -234,21 +243,29 @@ const setN = n => { seats = Math.min(8, Math.max(editing ? 0 : 1, n)); $('n').te
 $('minus').onclick = () => setN(seats - 1); $('plus').onclick = () => setN(seats + 1); setN(3);
 
 const show = form => { $('formView').hidden = !form; $('listView').hidden = form; scrollTo(0, 0); };
-function openForm(r) { // r＝要編輯的車；不給＝新增
-  if (r || editing) {
-    ['dest', 'name', 'table', 'contact', 'note'].forEach(k => { $(k).value = r ? r[k] : ''; });
-    picked = new Set(r ? r.areas : []); formChips();
+function openForm(r, wantTaxi) { // r＝要編輯的那筆；不給＝新增
+  const tx = r ? isTaxi(r) : !!wantTaxi, fresh = r || editing || tx !== taxi;
+  taxi = tx;
+  if (fresh) {
+    draft = null;
+    ['name', 'table', 'contact', 'note'].forEach(k => { $(k).value = r ? r[k] : ''; });
+    $('dest').value = r ? r.dest : tx ? '桃園高鐵站' : '';
+    picked = new Set(r ? r.areas.filter(a => a !== TAXI) : tx ? ['桃園高鐵站'] : []); formChips();
     const t = r ? r.when : '15:00';
     if (!TIMES.includes(t)) $('when').add(new Option(t, t));
     $('when').value = t;
   }
-  const was = editing; editing = r ? r.id : null;
-  if (r || was) setN(r ? r.seats : 3);
-  $('formTitle').textContent = r ? '編輯我的車位' : '我開車，有空位';
+  editing = r ? r.id : null;
+  if (fresh) setN(r ? r.seats : 3);
+  $('formTitle').textContent = r ? '編輯我填的' : tx ? '找人一起叫車' : '我開車，有空位';
+  $('seatLab').textContent = tx ? '還可以加入幾位' : '還可以載幾位';
+  $('seatHint').textContent = tx ? '一般計程車最多坐 4 位乘客，記得扣掉自己和同行的人' : '';
+  $('note').placeholder = tx ? '例：要搭 16:20 的高鐵，車資平分' : '例：可以在桃園高鐵站放人';
   $('send').textContent = r ? '存起來' : '放上去';
   $('err').hidden = true; show(true);
 }
 $('open').onclick = () => openForm();
+$('openTaxi').onclick = () => openForm(null, true);
 $('back').onclick = () => show(false);
 $('findOpen').onclick = () => {
   const f = $('find'); f.hidden = !f.hidden; $('findOpen').setAttribute('aria-expanded', !f.hidden);
@@ -259,16 +276,16 @@ $('find').onsubmit = async ev => {
   const say = t => { $('findErr').textContent = t; $('findErr').hidden = !t; };
   const as = $('findName').value.trim();
   if (!as) return say('請輸入姓名。');
-  say(''); $('findGo').disabled = true; $('findGo').textContent = '找車中…';
+  say(''); $('findGo').disabled = true; $('findGo').textContent = '找資料中…';
   try {
     const w = writes, l = await call(); if (w === writes) got(l);
     const hit = rides.filter(r => nm(r.name) === nm(as));
-    if (!hit.length) return say(`找不到「${as}」的車。姓名要跟填寫時一樣；按過「出發了」的車要重新填。`);
+    if (!hit.length) return say(`找不到「${as}」填的資料。姓名要跟填寫時一樣；按過「出發了」的要重新填。`);
     hit.forEach(r => { if (!mine[r.id]) mine[r.id] = {as}; }); saveMine(); render();
     $('find').hidden = true; $('findOpen').setAttribute('aria-expanded', false); $('findName').value = '';
     document.querySelector('.mine').scrollIntoView({block:'center'});
   } catch (e) { say('連線不穩，請再按一次。'); }
-  finally { $('findGo').disabled = false; $('findGo').textContent = '找我的車'; }
+  finally { $('findGo').disabled = false; $('findGo').textContent = '找出來'; }
 };
 const fail = (msg, id) => { $('err').textContent = msg; $('err').hidden = false; if (id) $(id).focus(); };
 
@@ -276,8 +293,8 @@ $('form').onsubmit = async ev => {
   ev.preventDefault();
   if (busy) return;
   $('err').hidden = true;
-  const v = id => $(id).value.normalize('NFKC').trim();
-  const table = v('table');
+  const v = id => $(id).value.trim();
+  const table = v('table').normalize('NFKC');
   if (!v('dest')) return fail('請填目的地。', 'dest');
   if (!v('name')) return fail('請填姓名。', 'name');
   if (table && !(/^\d+$/.test(table) && +table >= 1 && +table <= 25)) return fail('桌號請填 1 到 25。', 'table');
@@ -285,13 +302,13 @@ $('form').onsubmit = async ev => {
   const ed = editing;
   if (!ed) draft = draft || {id: uid(), token: uid()}; // 失敗重送時沿用同一個 id，後端不會重複新增
   $('send').disabled = true; $('send').textContent = '送出中…';
-  const e = await write({...(ed ? {action:'update', id:ed, ...mine[ed]} : {action:'add', ...draft}), dest:v('dest'), areas:picked.size ? [...picked] : ['其他'], seats, when:$('when').value, name:v('name'), table:table ? +table : '', contact:v('contact'), note:v('note')});
+  const e = await write({...(ed ? {action:'update', id:ed, ...mine[ed]} : {action:'add', ...draft}), dest:v('dest'), areas:[...(taxi ? [TAXI] : []), ...(picked.size ? picked : ['其他'])], seats, when:$('when').value, name:v('name'), table:table ? +table : '', contact:v('contact'), note:v('note')});
   $('send').disabled = false; $('send').textContent = ed ? '存起來' : '放上去';
   if (e) return fail('沒有送出去，填的內容都還在，請再按一次。');
   if (ed) { if (mine[ed].as) mine[ed].as = v('name'); }
   else { mine[draft.id] = {token: draft.token}; draft = null; }
   saveMine(); editing = null;
-  $('form').reset(); picked.clear(); formChips(); setN(3);
+  $('form').reset(); picked.clear(); formChips(); setN(3); taxi = null; // 下次打開表單時重新帶入預設值
   filter = ''; $('filter').children[0].click();
   show(false);
 };
