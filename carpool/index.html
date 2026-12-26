@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>回程共乘 · 張張有你</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400&family=Noto+Serif+TC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2a241c;--cream:#faf5ed;--terra:#b07850;--deep:#8a5733;--muted:#6e6358;--line:#EBE0CC;--green:#566f49}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:'Noto Serif TC','Songti TC',serif;background:var(--cream);color:var(--ink);font-size:16px;line-height:1.7;letter-spacing:.04em;-webkit-text-size-adjust:100%}
+.page{max-width:520px;margin:0 auto;padding:36px 22px 64px}
+.rail{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:32px;font-size:13px;color:var(--muted)}
+.rail i{font-family:'Cormorant Garamond',serif;font-size:16px;color:var(--deep)}
+h1{font-size:27px;font-weight:500;letter-spacing:.12em;line-height:1.5}
+h2{font-size:21px;font-weight:500;letter-spacing:.08em}
+.lead{color:var(--muted);margin:8px 0 22px}
+button,input{font:inherit;letter-spacing:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
+.main{width:100%;min-height:54px;border:0;border-radius:12px;background:var(--deep);color:#fff;font-size:17px;font-weight:500}
+.main:disabled{opacity:.6}
+.second{width:100%;min-height:50px;margin-top:10px;border:1px solid var(--deep);border-radius:12px;background:none;color:var(--deep);font-weight:500}
+#find{margin-top:18px}
+#find label{display:block;font-weight:500;margin-bottom:8px}
+.row{display:flex;gap:8px}
+.row input{flex:1;min-width:0}
+.row .main{width:auto;min-height:50px;padding:0 16px;font-size:16px;white-space:nowrap}
+#find .err{margin-top:10px}
+.plain{min-height:44px;padding:0 6px;border:0;background:none;color:var(--deep);text-decoration:underline;text-underline-offset:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 15px;border:1px solid #d6c5a8;border-radius:22px;background:#fff;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.bar{display:flex;justify-content:space-between;align-items:center;margin:30px 0 10px}
+.status{font-size:13px;color:var(--muted);margin:14px 0 2px;min-height:23px}
+.status.bad{color:#9b3a22}
+.ride{padding:20px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px}
+.dest{font-size:20px;font-weight:500;line-height:1.45;overflow-wrap:anywhere}
+.seats{text-align:center;line-height:1;color:var(--green);font-size:13px;white-space:nowrap}
+.seats b{display:block;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:44px;line-height:.9;margin-bottom:5px}
+.full .dest,.full .seats,.full .go{color:var(--muted)}
+.info{grid-column:1/-1;color:var(--muted);font-size:15px;overflow-wrap:anywhere}
+.info strong{color:var(--ink);font-weight:500}
+.info a{color:var(--deep);display:inline-block;padding:6px 0}
+.mine{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;padding:10px 14px;background:#fff;border-radius:12px;font-size:15px}
+.step{width:44px;height:44px;border:1px solid #d6c5a8;border-radius:50%;background:#fff;font-size:22px;line-height:1}
+.step:disabled{opacity:.35}
+.num{min-width:26px;text-align:center;font-size:20px;font-weight:500}
+.empty{padding:36px 0;color:var(--muted);text-align:center}
+.f{margin-top:24px}
+.f>label,.f>.lab{display:block;font-weight:500;margin-bottom:8px}
+.hint{font-weight:400;color:var(--muted);font-size:14px}
+select{font:inherit;color:inherit;height:50px;padding:0 12px;border:1px solid #d6c5a8;border-radius:10px;background:#fff;font-size:17px}
+.mine select{height:44px}
+.acts{display:flex;gap:8px;width:100%}
+.acts button{flex:1;min-height:46px;border:1px solid var(--deep);border-radius:10px;background:#fff;color:var(--deep);font-weight:500}
+.acts button:disabled{opacity:.45}
+.tip{width:100%;font-size:14px;color:var(--muted)}
+.off{width:100%;color:#9b3a22}
+.go{font-size:18px;color:var(--ink);font-weight:500}
+input{width:100%;height:50px;padding:0 14px;border:1px solid #d6c5a8;border-radius:10px;background:#fff;font-size:17px}
+input::placeholder{color:#94887a}
+.err{color:#9b3a22;margin:18px 0 0}
+.foot{margin-top:36px;color:var(--muted);font-size:14px}
+.demo{background:var(--ink);color:#fff;text-align:center;font-size:14px;padding:9px 16px}
+</style>
+</head>
+<body>
+<div class="demo" id="demo" hidden>預覽模式：以下是範例，填寫的內容不會送出</div>
+<div class="page">
+  <div class="rail"><span>張張有你</span><i>12 · 27 · 2026</i></div>
+
+  <main id="listView">
+    <h1>回程，一起走</h1>
+    <p class="lead">找到順路的車，直接去那一桌找車主。</p>
+    <button class="main" id="open">我開車，有空位</button>
+    <button class="second" id="findOpen" aria-expanded="false" aria-controls="find">編輯我的車位</button>
+    <form id="find" hidden novalidate>
+      <label for="findName">輸入你填寫時的姓名</label>
+      <div class="row"><input id="findName" maxlength="20" autocomplete="name"><button class="main" id="findGo">找我的車</button></div>
+      <p class="err" id="findErr" role="alert" hidden></p>
+    </form>
+    <div class="bar"><h2>現在有位子的車</h2></div>
+    <div class="chips" id="filter" role="group" aria-label="篩選方向"></div>
+    <p class="status" id="status" role="status">載入中…</p>
+    <div id="rides"></div>
+    <p class="foot">坐滿、出發，或過了出發時間 30 分鐘的車會自動從列表消失。上車前請再跟車主確認。喝了酒就別開車，搭車或叫代駕回家。</p>
+  </main>
+
+  <main id="formView" hidden>
+    <button class="plain" id="back" type="button">← 回到列表</button>
+    <h1 id="formTitle" style="margin-top:8px">我開車，有空位</h1>
+    <form id="form" novalidate>
+      <div class="f"><label for="dest">目的地</label><input id="dest" maxlength="40" placeholder="例：台北車站、新竹市區" autocomplete="off"></div>
+      <div class="f"><div class="lab">順路方向 <span class="hint">可以選多個，方便大家篩選</span></div><div class="chips" id="areas" role="group" aria-label="順路方向"></div></div>
+      <div class="f"><div class="lab">還可以載幾位</div><div style="display:flex;align-items:center;gap:16px"><button type="button" class="step" id="minus" aria-label="少一位">−</button><span class="num" id="n" aria-live="polite">3</span><button type="button" class="step" id="plus" aria-label="多一位">+</button></div></div>
+      <div class="f"><label for="when">幾點出發 <span class="hint">之後還可以改；送客約 15:00 結束</span></label><select id="when"></select></div>
+      <div class="f"><label for="name">姓名</label><input id="name" maxlength="20" autocomplete="name"></div>
+      <div class="f"><label for="table">你坐第幾桌 <span class="hint">大家會到這桌找你</span></label><input id="table" inputmode="numeric" maxlength="2" placeholder="1–25" autocomplete="off"></div>
+      <div class="f"><label for="contact">電話或 LINE ID <span class="hint">可不填；填了，打開這頁的人都看得到</span></label><input id="contact" maxlength="40" autocomplete="off"></div>
+      <div class="f"><label for="note">備註 <span class="hint">可不填</span></label><input id="note" maxlength="60" placeholder="例：可以在桃園高鐵站放人" autocomplete="off"></div>
+      <p class="err" id="err" role="alert" hidden></p>
+      <button class="main" id="send" style="margin-top:26px">放上去</button>
+    </form>
+  </main>
+</div>
+<script>
+// ▼▼ 把 Apps Script 部署後的網址（結尾是 /exec）貼在引號裡。空白＝預覽模式 ▼▼
+const API_URL = '';
+// ▲▲
+
+const AREAS = ['桃園高鐵站','桃園火車站','桃園其他','台北','新北','新竹','台中以南','其他'];
+const DAY = '2026-12-27', GRACE = 30 * 60000; // 過出發時間 30 分鐘自動隱藏
+const TIMES = []; for (let m = 12 * 60 + 30; m <= 21 * 60; m += 15) TIMES.push(String(m / 60 | 0).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'));
+const gone = r => Date.now() > new Date(`${DAY}T${r.when}:00+08:00`).getTime() + GRACE;
+const POLL = 20000;
+const $ = id => document.getElementById(id);
+let rides = [], loaded = false, filter = '', busy = false, writes = 0, lastOk = null, seats = 3, picked = new Set(), draft = null, editing = null;
+const nm = x => String(x).normalize('NFKC').replace(/\s+/g, '').toLowerCase();
+
+// mine[車的 id] = {token}（這支手機填的）或 {as: 姓名}（輸入姓名找到的）
+let mine = {};
+try { mine = JSON.parse(localStorage.getItem('carpool-mine') || '{}'); } catch (e) {}
+const saveMine = () => { try { localStorage.setItem('carpool-mine', JSON.stringify(mine)); } catch (e) {} };
+const uid = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('');
+
+const demoRides = [
+  {id:'a',at:1,name:'範例車主 A',table:12,areas:['台北','新北'],dest:'台北車站',seats:3,when:'15:00',contact:'',note:'經過板橋，可以放人'},
+  {id:'b',at:2,name:'範例車主 B',table:5,areas:['桃園高鐵站','新竹'],dest:'新竹市區',seats:1,when:'15:30',contact:'LINE: example',note:''},
+  {id:'c',at:3,name:'範例車主 C',table:20,areas:['台中以南'],dest:'台中',seats:2,when:'14:45',contact:'',note:''}];
+
+async function call(body) {
+  if (!API_URL) {
+    if (body) {
+      const r = demoRides.find(x => x.id === body.id);
+      if (body.action === 'add' && !r) demoRides.push({...body, at: Date.now()});
+      if (body.action === 'seats') r.seats = body.seats;
+      if (body.action === 'update') Object.assign(r, body);
+      if (body.action === 'time') r.when = body.when;
+      if (body.action === 'remove') demoRides.splice(demoRides.indexOf(r), 1);
+    }
+    return JSON.parse(JSON.stringify(demoRides));
+  }
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 20000);
+  try {
+    // credentials:'omit'：避免登入多個 Google 帳號的賓客被轉址到 503（跟查座位頁同一個處理）
+    // 不設 Content-Type，維持 text/plain，才不會觸發 Apps Script 不支援的 CORS preflight
+    const res = await fetch(API_URL, {method: body ? 'POST' : 'GET', body: body && JSON.stringify(body), credentials:'omit', signal:c.signal});
+    const j = await res.json();
+    if (!j.ok) throw new Error(j.error);
+    return j.rides;
+  } finally { clearTimeout(t); }
+}
+
+function got(list) { rides = list; loaded = true; lastOk = new Date(); status(); render(); }
+function status(bad) {
+  const t = lastOk && lastOk.toLocaleTimeString('zh-TW', {hour:'2-digit', minute:'2-digit', hour12:false});
+  $('status').className = 'status' + (bad ? ' bad' : '');
+  $('status').textContent = bad || (t ? `${t} 更新，之後會自動更新` : '載入中…');
+}
+async function poll() {
+  if (document.hidden || busy || (document.activeElement && document.activeElement.matches('.mine select'))) return;
+  const w = writes;
+  try { const l = await call(); if (w === writes && !busy) got(l); }
+  catch (e) { if (!busy) status(lastOk ? '連線不穩，下面可能不是最新的，會自動再試' : '還連不上，會自動再試'); }
+}
+async function write(body) {
+  busy = true; writes++; render();
+  try { got(await call(body)); return ''; }
+  catch (e) { return e.message || 'net'; }
+  finally { busy = false; render(); }
+}
+
+const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
+function contactNode(c) {
+  const d = c.replace(/[\s\-()]/g, '');
+  if (!/^\+?\d{8,14}$/.test(d)) return document.createTextNode(c);
+  const a = el('a', '', c); a.href = 'tel:' + d; return a;
+}
+function render() {
+  const box = $('rides'); box.replaceChildren();
+  if (!loaded) return;
+  const list = rides.filter(r => mine[r.id] || (r.seats > 0 && !gone(r) && (!filter || r.areas.includes(filter))))
+    .sort((a, b) => (!!mine[b.id] - !!mine[a.id]) || a.when.localeCompare(b.when) || b.at - a.at);
+  if (!list.length) box.append(el('p', 'empty', filter ? `還沒有往「${filter}」的車，看看其他方向或晚點再回來。` : '還沒有人放車。開車來的你，要不要當第一個？'));
+  for (const r of list) {
+    const c = el('article', 'ride' + (r.seats && !gone(r) ? '' : ' full'));
+    c.append(el('div', 'dest', '往 ' + r.dest));
+    const s = el('div', 'seats');
+    if (r.seats) s.append(el('b', '', r.seats), '個空位'); else s.append('已坐滿');
+    c.append(s);
+    const i = el('div', 'info');
+    i.append(el('span', 'go', r.when + ' 出發'), el('br'), el('strong', '', r.name + (r.table ? `，第 ${r.table} 桌` : '')));
+    if (r.contact) i.append(el('br'), '聯絡：', contactNode(r.contact));
+    if (r.note) i.append(el('br'), r.note);
+    c.append(i);
+    if (mine[r.id]) {
+      const m = el('div', 'mine'); if (!r.seats || gone(r)) m.append(el('div', 'off', r.seats ? '已過出發時間，別人看不到了。還沒走就改時間。' : '已坐滿，別人看不到了。有空位再按 +。'));
+      m.append('我的車，剩');
+      const b = (t, label, v) => { const x = el('button', 'step', t); x.setAttribute('aria-label', label); x.disabled = busy || v < 0 || v > 8; x.onclick = () => edit({action:'seats', id:r.id, seats:v}); return x; };
+      m.append(b('−', '少一個空位', r.seats - 1), el('span', 'num', r.seats), b('+', '多一個空位', r.seats + 1));
+      const t = el('select'); t.setAttribute('aria-label', '出發時間'); t.disabled = busy;
+      TIMES.forEach(x => t.add(new Option(x + ' 出發', x, false, x === r.when)));
+      t.onchange = () => { t.blur(); edit({action:'time', id:r.id, when:t.value}); };
+      const acts = el('div', 'acts'), f = el('button', '', '找到人了'), d = el('button', '', '出發了');
+      f.disabled = busy || !r.seats; f.onclick = () => edit({action:'seats', id:r.id, seats:0});
+      d.disabled = busy; let armed = false;
+      d.onclick = () => { if (!armed) { armed = true; d.textContent = '確定，從列表拿掉'; return; } edit({action:'remove', id:r.id}); };
+      const more = el('button', 'plain', '改目的地、桌號或其他內容'); more.disabled = busy; more.onclick = () => openForm(r);
+      acts.append(f, d); m.append(t, acts, more, el('div', 'tip', '換手機也能改：按上面的「編輯我的車位」，輸入姓名。')); c.append(m);
+    }
+    box.append(c);
+  }
+}
+async function edit(b) {
+  const e = await write({...b, ...mine[b.id]});
+  if (e) status('沒有更新成功，請再按一次');
+}
+
+function chips(box, items, isOn, tap) {
+  box.replaceChildren(...items.map(t => { const b = el('button', 'chip', t || '全部'); b.type = 'button'; b.setAttribute('aria-pressed', isOn(t)); b.onclick = () => { tap(t); [...box.children].forEach((x, i) => x.setAttribute('aria-pressed', isOn(items[i]))); }; return b; }));
+}
+chips($('filter'), ['', ...AREAS], t => t === filter, t => { filter = t; render(); });
+TIMES.forEach(x => $('when').add(new Option(x, x, x === '15:00', x === '15:00')));
+const formChips = () => {
+  chips($('areas'), AREAS, t => picked.has(t), t => picked.has(t) ? picked.delete(t) : picked.add(t));
+};
+formChips();
+const setN = n => { seats = Math.min(8, Math.max(editing ? 0 : 1, n)); $('n').textContent = seats; $('minus').disabled = seats === (editing ? 0 : 1); $('plus').disabled = seats === 8; };
+$('minus').onclick = () => setN(seats - 1); $('plus').onclick = () => setN(seats + 1); setN(3);
+
+const show = form => { $('formView').hidden = !form; $('listView').hidden = form; scrollTo(0, 0); };
+function openForm(r) { // r＝要編輯的車；不給＝新增
+  if (r || editing) {
+    ['dest', 'name', 'table', 'contact', 'note'].forEach(k => { $(k).value = r ? r[k] : ''; });
+    picked = new Set(r ? r.areas : []); formChips();
+    const t = r ? r.when : '15:00';
+    if (!TIMES.includes(t)) $('when').add(new Option(t, t));
+    $('when').value = t;
+  }
+  const was = editing; editing = r ? r.id : null;
+  if (r || was) setN(r ? r.seats : 3);
+  $('formTitle').textContent = r ? '編輯我的車位' : '我開車，有空位';
+  $('send').textContent = r ? '存起來' : '放上去';
+  $('err').hidden = true; show(true);
+}
+$('open').onclick = () => openForm();
+$('back').onclick = () => show(false);
+$('findOpen').onclick = () => {
+  const f = $('find'); f.hidden = !f.hidden; $('findOpen').setAttribute('aria-expanded', !f.hidden);
+  if (!f.hidden) $('findName').focus();
+};
+$('find').onsubmit = async ev => {
+  ev.preventDefault();
+  const say = t => { $('findErr').textContent = t; $('findErr').hidden = !t; };
+  const as = $('findName').value.trim();
+  if (!as) return say('請輸入姓名。');
+  say(''); $('findGo').disabled = true; $('findGo').textContent = '找車中…';
+  try {
+    const w = writes, l = await call(); if (w === writes) got(l);
+    const hit = rides.filter(r => nm(r.name) === nm(as));
+    if (!hit.length) return say(`找不到「${as}」的車。姓名要跟填寫時一樣；按過「出發了」的車要重新填。`);
+    hit.forEach(r => { if (!mine[r.id]) mine[r.id] = {as}; }); saveMine(); render();
+    $('find').hidden = true; $('findOpen').setAttribute('aria-expanded', false); $('findName').value = '';
+    document.querySelector('.mine').scrollIntoView({block:'center'});
+  } catch (e) { say('連線不穩，請再按一次。'); }
+  finally { $('findGo').disabled = false; $('findGo').textContent = '找我的車'; }
+};
+const fail = (msg, id) => { $('err').textContent = msg; $('err').hidden = false; if (id) $(id).focus(); };
+
+$('form').onsubmit = async ev => {
+  ev.preventDefault();
+  if (busy) return;
+  $('err').hidden = true;
+  const v = id => $(id).value.normalize('NFKC').trim();
+  const table = v('table');
+  if (!v('dest')) return fail('請填目的地。', 'dest');
+  if (!v('name')) return fail('請填姓名。', 'name');
+  if (table && !(/^\d+$/.test(table) && +table >= 1 && +table <= 25)) return fail('桌號請填 1 到 25。', 'table');
+  if (!table && !v('contact')) return fail('桌號和聯絡方式至少填一個，別人才找得到你。', 'table');
+  const ed = editing;
+  if (!ed) draft = draft || {id: uid(), token: uid()}; // 失敗重送時沿用同一個 id，後端不會重複新增
+  $('send').disabled = true; $('send').textContent = '送出中…';
+  const e = await write({...(ed ? {action:'update', id:ed, ...mine[ed]} : {action:'add', ...draft}), dest:v('dest'), areas:picked.size ? [...picked] : ['其他'], seats, when:$('when').value, name:v('name'), table:table ? +table : '', contact:v('contact'), note:v('note')});
+  $('send').disabled = false; $('send').textContent = ed ? '存起來' : '放上去';
+  if (e) return fail('沒有送出去，填的內容都還在，請再按一次。');
+  if (ed) { if (mine[ed].as) mine[ed].as = v('name'); }
+  else { mine[draft.id] = {token: draft.token}; draft = null; }
+  saveMine(); editing = null;
+  $('form').reset(); picked.clear(); formChips(); setN(3);
+  filter = ''; $('filter').children[0].click();
+  show(false);
+};
+
+$('demo').hidden = !!API_URL;
+poll();
+setInterval(poll, POLL + Math.random() * 4000);
+document.addEventListener('visibilitychange', poll);
+</script>
+</body>
+</html>
