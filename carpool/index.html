@@ -9,122 +9,145 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400&family=Noto+Serif+TC:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#2a241c;--cream:#faf5ed;--terra:#b07850;--deep:#8a5733;--muted:#6e6358;--line:#EBE0CC;--green:#566f49}
+:root{--ink:#2a241c;--cream:#faf5ed;--paper:#fffdf9;--terra:#b07850;--deep:#8a5733;--sage:#8fa882;--leaf:#506a43;--wheat:#e4ceaa;--moss:#c9d5bf;--muted:#6b5e50;--pencil:#EBE0CC;--edge:#a5714b;--bad:#9b3a22}
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
-body{font-family:'Noto Serif TC','Songti TC',serif;background:var(--cream);color:var(--ink);font-size:16px;line-height:1.7;letter-spacing:.04em;-webkit-text-size-adjust:100%}
-.page{max-width:520px;margin:0 auto;padding:36px 22px 64px}
-.rail{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:32px;font-size:13px;color:var(--muted)}
-.rail i{font-family:'Cormorant Garamond',serif;font-size:16px;color:var(--deep)}
-h1{font-size:27px;font-weight:500;letter-spacing:.12em;line-height:1.5}
-h2{font-size:21px;font-weight:500;letter-spacing:.08em}
-.lead{color:var(--muted);margin:8px 0 22px}
-button,input{font:inherit;letter-spacing:inherit;color:inherit}
-button{cursor:pointer;-webkit-tap-highlight-color:transparent}
-:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
-.main{width:100%;min-height:54px;border:0;border-radius:12px;background:var(--deep);color:#fff;font-size:17px;font-weight:500}
-.main:disabled{opacity:.6}
-#find{margin-top:18px}
-#find label{display:block;font-weight:500;margin-bottom:8px}
-.row{display:flex;gap:8px}
-.row input{flex:1;min-width:0}
-.row .main{width:auto;min-height:50px;padding:0 16px;font-size:16px;white-space:nowrap}
-#find .err{margin-top:10px}
-.plain{min-height:44px;padding:0 6px;border:0;background:none;color:var(--deep);text-decoration:underline;text-underline-offset:4px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{min-height:44px;padding:0 15px;border:1px solid #d6c5a8;border-radius:22px;background:#fff;font-size:15px}
-.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
-.status{font-size:13px;color:var(--muted);margin:14px 0 2px;min-height:23px}
-.status.bad{color:#9b3a22}
-.ride{padding:20px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px}
-.dest{font-size:20px;font-weight:500;line-height:1.45;overflow-wrap:anywhere}
-.seats{text-align:center;line-height:1;color:var(--green);font-size:13px;white-space:nowrap}
-.seats b{display:block;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:44px;line-height:.9;margin-bottom:5px}
-.full .dest,.full .seats,.full .go{color:var(--muted)}
-.info{grid-column:1/-1;color:var(--muted);font-size:15px;overflow-wrap:anywhere}
-.info strong{color:var(--ink);font-weight:500}
-.info a{color:var(--deep);display:inline-block;padding:6px 0}
-.mine{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;padding:10px 14px;background:#fff;border-radius:12px;font-size:15px}
-.step{width:44px;height:44px;border:1px solid #d6c5a8;border-radius:50%;background:#fff;font-size:22px;line-height:1}
-.step:disabled{opacity:.35}
-.num{min-width:26px;text-align:center;font-size:20px;font-weight:500}
-.empty{padding:36px 0;color:var(--muted);text-align:center}
-.f{margin-top:24px}
-.f>label,.f>.lab{display:block;font-weight:500;margin-bottom:8px}
-.hint{font-weight:400;color:var(--muted);font-size:14px}
-select{font:inherit;color:inherit;height:50px;padding:0 12px;border:1px solid #d6c5a8;border-radius:10px;background:#fff;font-size:17px}
-.mine select{height:44px}
-.acts{display:flex;gap:8px;width:100%}
-.acts button{flex:1;min-height:46px;border:1px solid var(--deep);border-radius:10px;background:#fff;color:var(--deep);font-weight:500}
-.acts button:disabled{opacity:.45}
-.tip{width:100%;font-size:14px;color:var(--muted)}
-.off{width:100%;color:#9b3a22}
-.go{font-size:18px;color:var(--ink);font-weight:500}
-input{width:100%;height:50px;padding:0 14px;border:1px solid #d6c5a8;border-radius:10px;background:#fff;font-size:17px}
-input::placeholder{color:#94887a}
-.err{color:#9b3a22;margin:18px 0 0}
-.foot{margin-top:36px;color:var(--muted);font-size:14px}
+body{font-family:'Noto Serif TC','Songti TC',serif;background:var(--cream);color:var(--ink);font-size:16px;line-height:1.8;letter-spacing:.06em;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+.page{max-width:496px;margin:0 auto;padding:44px clamp(22px,7.5vw,36px) 64px}
+button,input,select{font:inherit;letter-spacing:inherit;color:inherit;border-radius:0}
+button{cursor:pointer;background:none;border:0;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--deep);outline-offset:3px}
 
-/* 有車＝車牌（白底黑框、兩顆螺絲）；沒車＝計程車（黃、車頂燈） */
-:root{--cab:#f4c534;--cabink:#4b3b0c}
-.main{border-radius:4px;background:var(--ink)}
-.chip{border-radius:4px;padding:0 13px}
-input,select,.acts button,.mine{border-radius:4px}
-.acts button{border-color:var(--ink);color:var(--ink)}
-.pick{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:34px}
-.pick button{position:relative;min-height:124px;padding:26px 8px 16px;border-radius:7px;text-align:center;color:var(--ink)}
-.pick b{display:block;font-size:25px;font-weight:500;letter-spacing:.1em;line-height:1.4}
-.pick span{display:block;font-size:14px;letter-spacing:.02em;line-height:1.5;margin-top:4px}
-.plate{background:#fff;border:3px solid var(--ink)}
-.plate::before,.plate::after{content:"";position:absolute;top:9px;width:8px;height:8px;border-radius:50%;background:var(--cream);border:2px solid var(--ink)}
-.plate::before{left:22%}.plate::after{right:22%}
-.cab{background:var(--cab);border:3px solid var(--ink)}
-.cab::before{content:"TAXI";position:absolute;top:-20px;left:50%;transform:translateX(-50%);width:66px;height:20px;border-radius:5px 5px 0 0;background:var(--ink);color:var(--cab);font:500 13px/20px 'Cormorant Garamond',serif;letter-spacing:.16em;text-indent:.16em}
-#findOpen{display:block;margin:12px auto 0;font-size:15px;color:var(--ink)}
-.where{display:flex;align-items:center;gap:12px;margin-top:38px;padding-top:26px;border-top:1px solid var(--ink);font-size:21px;font-weight:500}
-.where select{flex:1;min-width:0;height:48px;padding:0 4px;border:0;border-bottom:2px solid var(--ink);border-radius:0;background:transparent;font-size:21px}
-.sec{font-size:16px;font-weight:500;margin:28px 0 0;letter-spacing:.08em}
-.none{color:var(--muted);font-size:15px;padding:8px 0 4px}
-.ride{align-items:start;grid-template-rows:auto 1fr}
-.seats{grid-column:2;grid-row:1/span 2}
-.info{grid-column:1}
-.seats b{margin:5px 0 4px}
-.drive,.share{border:3px solid var(--ink);border-radius:7px;padding:14px 14px 16px;margin-top:12px}
-.drive{background:#fff}
-.drive .mine{background:var(--cream)}
-.drive.full{background:#f3ede2;border-color:#8d8375}
-.seats{color:var(--ink);font-size:14px}
-.seats b{font-size:46px}
-.share{background:var(--cab)}
-.share .info{color:var(--cabink)}
-.share .info a{color:var(--ink)}
-.share.full{background:#efe3bd;border-color:#8d8375}
-.share.full .dest,.share.full .seats,.share.full .go{color:var(--cabink)}
-body.cabform .main#send{border:3px solid var(--ink);background:var(--cab);color:var(--ink)}
-body.cabform #formTitle{background:var(--cab);border:3px solid var(--ink);padding:9px 14px;border-radius:7px}
-body.carform #formTitle{background:#fff;border:3px solid var(--ink);padding:9px 14px;border-radius:7px}
-.f .err{margin-top:8px}
-.count{display:flex;align-items:center;gap:8px;width:100%}
-.count .step{flex:none}
+/* 頁首、標題、落款：跟桌次查詢頁同一套 */
+.rail{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:18px;border-bottom:1px solid var(--pencil);margin-bottom:44px;font-size:14px;letter-spacing:.3em;color:var(--muted)}
+.rail i{font-family:'Cormorant Garamond',Georgia,serif;font-size:17px;letter-spacing:.1em;color:var(--deep)}
+.kicker{font-family:'Cormorant Garamond',Georgia,serif;font-size:14px;font-weight:500;text-transform:uppercase;letter-spacing:.26em;line-height:1.5;color:var(--muted);margin-bottom:14px}
+h1{font-size:25px;font-weight:400;letter-spacing:.12em;line-height:1.6}
+.lead{color:var(--muted);margin-top:8px}
+.signoff{margin-top:56px;padding-top:26px;border-top:1px solid var(--pencil);text-align:right;font-family:'Cormorant Garamond',Georgia,serif}
+.signoff i{display:block;font-size:21px;line-height:1.4;letter-spacing:.08em;color:var(--deep)}
+.signoff span{font-size:13px;font-weight:500;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin-right:-.24em}
+
+/* 兩種身分：有車＝一台車、沒車＝等車的行李。--c 文字與線、--w 淡彩 */
+.drive{--c:var(--deep);--w:var(--wheat);--rule:solid}
+.share{--c:var(--leaf);--w:var(--moss);--rule:dashed}
+.pic{display:block;fill:none;stroke:var(--ink);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.wash{fill:var(--w);stroke:none}
+
+/* 兩個選項站在同一條路上 */
+.pick{display:grid;grid-template-columns:1fr 1fr;margin-top:34px}
+.pick button{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:0 0 6px;text-align:center}
+.pick .pic{width:128px;max-width:88%;margin:0 auto}
+.pick b{display:block;border-top:1px solid var(--ink);padding-top:16px;font-size:24px;font-weight:500;letter-spacing:.14em;text-indent:.14em;line-height:1.5}
+.pick span{display:block;font-size:15px;letter-spacing:.02em;line-height:1.6;color:var(--muted);word-break:keep-all}
+.pick em{align-self:center;margin-top:8px;padding:4px 0 3px;font-style:normal;font-size:17px;font-weight:500;letter-spacing:.14em;color:var(--c);border-bottom:1px solid var(--c)}
+@media(max-width:359px){.pick span{width:5.6em;margin:0 auto}}
+.plain{min-height:44px;color:var(--deep);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+#findOpen{display:block;margin:20px auto 0;color:var(--muted)}
+
+/* 欄位：主站入口的細框 */
+input,select{width:100%;height:52px;padding:0 14px;border:1px solid var(--edge);background:var(--paper);font-size:18px}
+input::placeholder{color:#7d6f60}
+select{-webkit-appearance:none;appearance:none;padding-right:34px;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8' fill='none' stroke='%238a5733' stroke-width='1.5'%3E%3Cpath d='M1 1l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center}
+.main{min-height:52px;padding:0 34px;border:1px solid var(--c,var(--deep));background:var(--paper);color:var(--c,var(--deep));font-size:18px;font-weight:500;letter-spacing:.2em;text-indent:.2em}
+.main:disabled{opacity:.6}
+.err{color:var(--bad);margin:18px 0 0}
+#find{margin-top:14px}
+#find label{display:block;margin-bottom:8px}
+#find .err{margin-top:10px}
+.row{display:flex;gap:10px}
+.row input{flex:1;min-width:0}
+.row .main{padding:0 14px;font-size:16px;letter-spacing:.08em;text-indent:.08em;white-space:nowrap}
+
+.where{display:flex;align-items:center;gap:14px;margin-top:44px;font-size:20px;letter-spacing:.1em}
+.where label{white-space:nowrap}
+.where select{flex:1;min-width:0;padding-left:4px;border:0;border-bottom:1px solid var(--edge);background-color:transparent;background-position:right 4px center;font-size:20px}
+.status{font-size:15px;color:var(--muted);margin-top:10px;min-height:27px}
+.status.bad{color:var(--bad)}
+
+/* 列表：左線與大數字來自查詢結果頁 */
+.sec{margin-top:44px;padding-bottom:10px;border-bottom:1px solid var(--pencil);font-size:20px;font-weight:500;letter-spacing:.12em;line-height:1.5}
+.ride{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:start;margin-top:26px;padding-left:18px;border-left:2px var(--rule) var(--c)}
+.dest{font-size:21px;font-weight:500;letter-spacing:.08em;line-height:1.5;overflow-wrap:anywhere}
+.seats{grid-column:2;grid-row:1/span 2;text-align:center;font-size:15px;letter-spacing:.02em;line-height:1.2;white-space:nowrap;color:var(--c)}
+.seats .pic{width:76px;margin:2px auto 4px}
+.big,.seats b{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-variant-numeric:lining-nums;letter-spacing:0;line-height:1}
+.seats b{font-size:36px;margin:0 5px}
+.info{grid-column:1;font-size:16px;color:var(--muted);overflow-wrap:anywhere}
+.at{margin:3px 0 2px;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:16px;color:var(--ink);line-height:1.5}
+.at span{white-space:nowrap}
+.big{font-size:29px;margin-right:4px}
+.tbl .big{margin-left:4px}
+.info strong{color:var(--ink);font-weight:500}
+.info a{color:var(--deep);display:inline-block;padding:8px 0}
+.full .dest,.full .at,.full .seats,.full strong{color:var(--muted)}
+.full .pic{opacity:.45}
+.none,.empty{color:var(--muted);padding-top:18px}
+.foot,.info,.tip,.hint{text-wrap:pretty}
+.foot{margin-top:52px;color:var(--muted);font-size:15px;line-height:1.9}
+
+/* 自己填的那筆 */
+.mine{grid-column:1/-1;display:grid;gap:14px;margin-top:16px;padding-top:14px;border-top:1px solid var(--pencil)}
+.count{display:flex;align-items:center;gap:10px}
 .count .step:first-of-type{margin-left:auto}
-.tbl{font-size:18px;font-weight:500;color:var(--ink);white-space:nowrap;margin-left:12px}
-.pick span{word-break:keep-all}
-#formTitle{font-size:24px;letter-spacing:.06em}
-input,.f select,.mine select,.chip:not([aria-pressed=true]),.step{border-color:#8d7a5c}
-.demo{background:var(--ink);color:#fff;text-align:center;font-size:14px;padding:9px 16px}
+.step{flex:none;width:46px;height:46px;border:1px solid var(--edge);border-radius:50%;background:var(--paper);font-size:22px;line-height:1}
+.step:disabled{opacity:.4}
+.num{min-width:30px;text-align:center;font-size:21px;font-weight:500;letter-spacing:0}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acts button{min-height:50px;padding:6px 8px;border:1px solid var(--c);background:var(--paper);color:var(--c);font-weight:500;line-height:1.5}
+.acts button:disabled{opacity:.45}
+.mine .plain{justify-self:start;text-align:left}
+.tip{font-size:15px;color:var(--muted)}
+.off{color:var(--bad)}
+
+/* 表單 */
+#back{text-decoration:none;color:var(--muted);margin-top:-22px}
+.scene{border-bottom:1px solid var(--ink);margin:14px 0 20px}
+.scene .pic{width:128px}
+.carform .scene .share,.cabform .scene .drive{display:none}
+.carform #formView{--c:var(--deep)}
+.cabform #formView{--c:var(--leaf)}
+.f{margin-top:30px}
+.f>label,.f>.lab{display:block;font-size:17px;font-weight:500;margin-bottom:8px}
+.hint{display:block;font-weight:400;color:var(--muted);font-size:15px;letter-spacing:.03em;line-height:1.6}
+.f .err{margin-top:8px}
+.chips{display:grid;grid-template-columns:1fr 1fr;column-gap:20px;border-top:1px solid var(--pencil)}
+.chip{display:flex;align-items:center;gap:10px;min-height:50px;border-bottom:1px solid var(--pencil);text-align:left;font-size:17px;letter-spacing:.03em;white-space:nowrap}
+.chip::before{content:"";flex:none;width:20px;height:20px;border:1px solid var(--edge);background:var(--paper)}
+.chip[aria-pressed=true]{font-weight:500;color:var(--c)}
+.chip[aria-pressed=true]::before{border-color:var(--c);background:var(--c) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23fffdf9' stroke-width='2'%3E%3Cpath d='M4 9.5l3.5 3.5L14 5.5'/%3E%3C/svg%3E") center/18px no-repeat}
+.pm{display:flex;align-items:center;gap:16px}
+#send{margin-top:34px;min-width:180px}
+.demo{background:var(--pencil);text-align:center;font-size:15px;padding:8px 16px}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="car">
+<path class="wash" d="M12 51C11 42 13 37 20 35l15-3C42 21 49 16 60 16h13c12 0 19 7 26 16 11 2 18 5 19 13v6z"/>
+<path d="M22 50h-9c-3 0-4-2-4-5 0-8 2-12 9-14l13-3C38 17 45 12 57 12h12c12 0 19 7 26 16 11 2 17 5 18 13v5c0 3-1 4-4 4h-7M42 50h40"/>
+<path d="M39 28c5-7 10-11 18-11h4v11zM66 17h3c8 0 14 4 19 11H66zM68 34h5M109 38h-5M9 40h4"/>
+<circle cx="32" cy="52" r="9.5"/><circle cx="32" cy="52" r="3"/><circle cx="92" cy="52" r="9.5"/><circle cx="92" cy="52" r="3"/>
+</g>
+<g id="bags">
+<path class="wash" d="M32 24h26v36H32zM68 37h38v26H68z"/>
+<path d="M31 20h22a3 3 0 0 1 3 3v32a3 3 0 0 1-3 3H31a3 3 0 0 1-3-3V23a3 3 0 0 1 3-3zM35 20V5h14v15M36 27v24M42 27v24M48 27v24"/>
+<circle cx="34" cy="60" r="2"/><circle cx="50" cy="60" r="2"/>
+<path d="M67 34h32a3 3 0 0 1 3 3v22a3 3 0 0 1-3 3H67a3 3 0 0 1-3-3V37a3 3 0 0 1 3-3zM76 34v-4a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4M72 34v28M94 34v28"/>
+<path d="M80 34l-3 8M77 42l4 1.500-2.500 8-5-1.700z" fill="#fffdf9"/>
+</g>
+</defs></svg>
 <div class="demo" id="demo" hidden>預覽模式：以下是範例，填寫的內容不會送出</div>
 <div class="page">
   <div class="rail"><span>張張有你</span><i>12 · 27 · 2026</i></div>
 
   <main id="listView">
+    <div class="kicker" lang="en">Going Home Together</div>
     <h1>回程，一起走</h1>
     <p class="lead">看到順路的，直接去那一桌找他。</p>
     <div class="pick">
-      <button class="plate" id="open"><b>我有車</b><span>還有空位，<wbr>順路載人</span></button>
-      <button class="cab" id="openTaxi"><b>我沒車</b><span>找人分<wbr>一台計程車</span></button>
+      <button class="drive" id="open"><svg class="pic" viewBox="0 0 120 64" aria-hidden="true"><use href="#car"/></svg><b>我有車</b><span>還有空位，<wbr>順路載人</span><em>我來載人</em></button>
+      <button class="share" id="openTaxi"><svg class="pic" viewBox="0 0 120 64" aria-hidden="true"><use href="#bags"/></svg><b>我沒車</b><span>找人分<wbr>一台計程車</span><em>我要找伴</em></button>
     </div>
     <button class="plain" id="findOpen" aria-expanded="false" aria-controls="find">修改我填過的</button>
     <form id="find" hidden novalidate>
@@ -132,7 +155,7 @@ input,.f select,.mine select,.chip:not([aria-pressed=true]),.step{border-color:#
       <div class="row"><input id="findName" maxlength="20" autocomplete="name"><button class="main" id="findGo">找出來</button></div>
       <p class="err" id="findErr" role="alert" hidden></p>
     </form>
-        <div class="where"><label for="filter">我要往</label><select id="filter"></select></div>
+    <div class="where"><label for="filter">我要往</label><select id="filter"></select></div>
     <p class="status" id="status" role="status">載入中…</p>
     <div id="rides"></div>
     <p class="foot">人數滿了、出發了，或過了出發時間 30 分鐘，就會自動從列表消失。出發前請再跟對方確認。喝了酒就別開車，搭車或叫代駕回家。</p>
@@ -140,20 +163,23 @@ input,.f select,.mine select,.chip:not([aria-pressed=true]),.step{border-color:#
 
   <main id="formView" hidden>
     <button class="plain" id="back" type="button">← 回到列表</button>
-    <h1 id="formTitle" style="margin-top:8px">我開車，有空位</h1>
+    <div class="scene"><svg class="pic drive" viewBox="0 0 120 64" aria-hidden="true"><use href="#car"/></svg><svg class="pic share" viewBox="0 0 120 64" aria-hidden="true"><use href="#bags"/></svg></div>
+    <h1 id="formTitle">我開車，有空位</h1>
     <form id="form" novalidate>
       <div class="f"><label for="dest">目的地</label><input id="dest" maxlength="40" placeholder="例：台北車站、新竹市區" autocomplete="off"></div>
       <div class="f"><div class="lab">順路方向 <span class="hint">可以選多個，方便大家篩選</span></div><div class="chips" id="areas" role="group" aria-label="順路方向"></div></div>
-      <div class="f"><div class="lab"><span id="seatLab">還可以載幾位</span> <span class="hint" id="seatHint"></span></div><div style="display:flex;align-items:center;gap:16px"><button type="button" class="step" id="minus" aria-label="少一位">−</button><span class="num" id="n" aria-live="polite">3</span><button type="button" class="step" id="plus" aria-label="多一位">+</button></div></div>
+      <div class="f"><div class="lab"><span id="seatLab">還可以載幾位</span> <span class="hint" id="seatHint"></span></div><div class="pm"><button type="button" class="step" id="minus" aria-label="少一位">−</button><span class="num" id="n" aria-live="polite">3</span><button type="button" class="step" id="plus" aria-label="多一位">+</button></div></div>
       <div class="f"><label for="when">幾點出發 <span class="hint">之後還可以改；送客約 15:00 結束</span></label><select id="when"></select></div>
       <div class="f"><label for="name">姓名</label><input id="name" maxlength="20" autocomplete="name"></div>
       <div class="f"><label for="table">你坐第幾桌 <span class="hint">大家會到這桌找你</span></label><input id="table" inputmode="numeric" maxlength="2" placeholder="1–25" autocomplete="off"></div>
       <div class="f"><label for="contact">電話或 LINE ID <span class="hint">可不填；填了，打開這頁的人都看得到</span></label><input id="contact" maxlength="40" autocomplete="off"></div>
       <div class="f"><label for="note">備註 <span class="hint">可不填</span></label><input id="note" maxlength="60" placeholder="例：可以在桃園高鐵站放人" autocomplete="off"></div>
       <p class="err" id="err" role="alert" hidden></p>
-      <button class="main" id="send" style="margin-top:26px">放上去</button>
+      <button class="main" id="send">放上去</button>
     </form>
   </main>
+
+  <div class="signoff" lang="en"><i>Chang &amp; Chang</i><span>Taoyuan · 2026</span></div>
 </div>
 <script>
 // ▼▼ 把 Apps Script 部署後的網址（結尾是 /exec）貼在引號裡。空白＝預覽模式 ▼▼
@@ -226,6 +252,7 @@ async function write(body) {
 }
 
 const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
+const pic = id => { const x = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), u = document.createElementNS(x.namespaceURI, 'use'); x.setAttribute('class', 'pic'); x.setAttribute('viewBox', '0 0 120 64'); x.setAttribute('aria-hidden', 'true'); u.setAttribute('href', '#' + id); x.append(u); return x; };
 function contactNode(c) {
   const d = c.replace(/[\s\-()]/g, '');
   if (!/^\+?\d{8,14}$/.test(d)) return document.createTextNode(c);
@@ -246,10 +273,14 @@ function render() {
     c.className += tx ? ' share' : ' drive';
     c.append(el('div', 'dest', '往' + (/^[\x00-\x7f]/.test(r.dest) ? ' ' : '') + r.dest));
     const s = el('div', 'seats');
-    if (r.seats) s.append(tx ? '還缺' : '還有', el('b', '', r.seats), tx ? '人' : '個空位'); else s.append(tx ? '人數已滿' : '已坐滿');
+    s.append(pic(tx ? 'bags' : 'car'));
+    if (r.seats) s.append(tx ? '還缺' : '空位', el('b', '', r.seats), tx ? '人' : '個'); else s.append(tx ? '人數已滿' : '已坐滿');
     c.append(s);
     const i = el('div', 'info');
-    i.append(el('span', 'go', r.when + ' 出發'), el('br'), el('strong', '', r.name), r.table ? el('span', 'tbl', `第 ${r.table} 桌`) : '');
+    const at = el('div', 'at'), go = el('span', 'go'), tb = el('span', 'tbl');
+    go.append(el('span', 'big', r.when), '出發'); at.append(go);
+    if (r.table) { tb.append('第', el('span', 'big', r.table), '桌'); at.append(tb); }
+    i.append(at, el('strong', '', r.name));
     if (r.contact) i.append(el('br'), '聯絡：', contactNode(r.contact));
     if (r.note) i.append(el('br'), r.note);
     c.append(i);
