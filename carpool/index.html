@@ -78,7 +78,7 @@ input,select,.acts button,.mine{border-radius:4px}
 .plate{background:#fff;border:3px solid var(--ink)}
 .plate::before,.plate::after{content:"";position:absolute;top:9px;width:8px;height:8px;border-radius:50%;background:var(--cream);border:2px solid var(--ink)}
 .plate::before{left:22%}.plate::after{right:22%}
-.cab{background:var(--cab);border:3px solid var(--cab)}
+.cab{background:var(--cab);border:3px solid var(--ink)}
 .cab::before{content:"TAXI";position:absolute;top:-20px;left:50%;transform:translateX(-50%);width:66px;height:20px;border-radius:5px 5px 0 0;background:var(--ink);color:var(--cab);font:500 13px/20px 'Cormorant Garamond',serif;letter-spacing:.16em;text-indent:.16em}
 #findOpen{display:block;margin:12px auto 0;font-size:15px;color:var(--ink)}
 .where{display:flex;align-items:center;gap:12px;margin-top:38px;padding-top:26px;border-top:1px solid var(--ink);font-size:21px;font-weight:500}
@@ -88,19 +88,29 @@ input,select,.acts button,.mine{border-radius:4px}
 .ride{align-items:start;grid-template-rows:auto 1fr}
 .seats{grid-column:2;grid-row:1/span 2}
 .info{grid-column:1}
-.share .seats b{margin:5px 0 4px}
-.drive{border-bottom:0;border-top:1px solid #cdbb9c;padding:16px 0 20px}
-.sec+.drive{border-top:0;padding-top:10px}
+.seats b{margin:5px 0 4px}
+.drive,.share{border:3px solid var(--ink);border-radius:7px;padding:14px 14px 16px;margin-top:12px}
+.drive{background:#fff}
+.drive .mine{background:var(--cream)}
+.drive.full{background:#f3ede2;border-color:#8d8375}
 .seats{color:var(--ink);font-size:14px}
 .seats b{font-size:46px}
-.share{background:var(--cab);border:0;border-radius:7px;padding:16px 16px 18px;margin-top:12px}
+.share{background:var(--cab)}
 .share .info{color:var(--cabink)}
 .share .info a{color:var(--ink)}
-.share.full{background:#efe3bd}
+.share.full{background:#efe3bd;border-color:#8d8375}
 .share.full .dest,.share.full .seats,.share.full .go{color:var(--cabink)}
-body.cabform .main#send{background:var(--cab);color:var(--ink)}
-body.cabform #formTitle{background:var(--cab);padding:12px 16px;border-radius:7px}
+body.cabform .main#send{border:3px solid var(--ink);background:var(--cab);color:var(--ink)}
+body.cabform #formTitle{background:var(--cab);border:3px solid var(--ink);padding:9px 14px;border-radius:7px}
 body.carform #formTitle{background:#fff;border:3px solid var(--ink);padding:9px 14px;border-radius:7px}
+.f .err{margin-top:8px}
+.count{display:flex;align-items:center;gap:8px;width:100%}
+.count .step{flex:none}
+.count .step:first-of-type{margin-left:auto}
+.tbl{font-size:18px;font-weight:500;color:var(--ink);white-space:nowrap;margin-left:12px}
+.pick span{word-break:keep-all}
+#formTitle{font-size:24px;letter-spacing:.06em}
+input,.f select,.mine select,.chip:not([aria-pressed=true]),.step{border-color:#8d7a5c}
 .demo{background:var(--ink);color:#fff;text-align:center;font-size:14px;padding:9px 16px}
 </style>
 </head>
@@ -113,8 +123,8 @@ body.carform #formTitle{background:#fff;border:3px solid var(--ink);padding:9px 
     <h1>回程，一起走</h1>
     <p class="lead">看到順路的，直接去那一桌找他。</p>
     <div class="pick">
-      <button class="plate" id="open"><b>我有車</b><span>還有空位，順路載人</span></button>
-      <button class="cab" id="openTaxi"><b>我沒車</b><span>找人分一台計程車</span></button>
+      <button class="plate" id="open"><b>我有車</b><span>還有空位，<wbr>順路載人</span></button>
+      <button class="cab" id="openTaxi"><b>我沒車</b><span>找人分<wbr>一台計程車</span></button>
     </div>
     <button class="plain" id="findOpen" aria-expanded="false" aria-controls="find">修改我填過的</button>
     <form id="find" hidden novalidate>
@@ -236,22 +246,22 @@ function render() {
     c.className += tx ? ' share' : ' drive';
     c.append(el('div', 'dest', '往' + (/^[\x00-\x7f]/.test(r.dest) ? ' ' : '') + r.dest));
     const s = el('div', 'seats');
-    if (r.seats) s.append(tx ? '還缺' : '', el('b', '', r.seats), tx ? '人' : '個空位'); else s.append(tx ? '人數已滿' : '已坐滿');
+    if (r.seats) s.append(tx ? '還缺' : '還有', el('b', '', r.seats), tx ? '人' : '個空位'); else s.append(tx ? '人數已滿' : '已坐滿');
     c.append(s);
     const i = el('div', 'info');
-    i.append(el('span', 'go', r.when + ' 出發'), el('br'), el('strong', '', r.name + (r.table ? `，第 ${r.table} 桌` : '')));
+    i.append(el('span', 'go', r.when + ' 出發'), el('br'), el('strong', '', r.name), r.table ? el('span', 'tbl', `第 ${r.table} 桌`) : '');
     if (r.contact) i.append(el('br'), '聯絡：', contactNode(r.contact));
     if (r.note) i.append(el('br'), r.note);
     c.append(i);
     if (mine[r.id]) {
-      const m = el('div', 'mine'); if (!r.seats || gone(r)) m.append(el('div', 'off', r.seats ? '已過出發時間，別人看不到了。還沒走就改時間。' : '人數已滿，別人看不到了。有空位再按 +。'));
-      m.append(tx ? '我揪的，還缺' : '我的車，剩');
+      const m = el('div', 'mine'); if (!r.seats || gone(r)) m.append(el('div', 'off', r.seats ? '已過出發時間，別人看不到了。還沒走就改時間。' : tx ? '人數已滿，別人看不到了。還要找人，就按＋。' : '已坐滿，別人看不到了。又有空位，就按＋。'));
+      const cnt = el('div', 'count'); cnt.append(tx ? '還缺幾人' : '剩餘空位'); m.append(cnt);
       const b = (t, label, v) => { const x = el('button', 'step', t); x.setAttribute('aria-label', label); x.disabled = busy || v < 0 || v > 8; x.onclick = () => edit({action:'seats', id:r.id, seats:v}); return x; };
-      m.append(b('−', '少一個空位', r.seats - 1), el('span', 'num', r.seats), b('+', '多一個空位', r.seats + 1));
+      cnt.append(b('−', '少一個空位', r.seats - 1), el('span', 'num', r.seats), b('+', '多一個空位', r.seats + 1));
       const t = el('select'); t.setAttribute('aria-label', '出發時間'); t.disabled = busy;
       TIMES.forEach(x => t.add(new Option(x + ' 出發', x, false, x === r.when)));
       t.onchange = () => { t.blur(); edit({action:'time', id:r.id, when:t.value}); };
-      const acts = el('div', 'acts'), f = el('button', '', '找到人了'), d = el('button', '', '出發了');
+      const acts = el('div', 'acts'), f = el('button', '', tx ? '人數滿了' : '坐滿了'), d = el('button', '', '出發了');
       f.disabled = busy || !r.seats; f.onclick = () => edit({action:'seats', id:r.id, seats:0});
       d.disabled = busy; let armed = false;
       d.onclick = () => { if (!armed) { armed = true; d.textContent = '確定，從列表拿掉'; return; } edit({action:'remove', id:r.id}); };
@@ -327,7 +337,7 @@ $('find').onsubmit = async ev => {
   } catch (e) { say('連線不穩，請再按一次。'); }
   finally { $('findGo').disabled = false; $('findGo').textContent = '找出來'; }
 };
-const fail = (msg, id) => { $('err').textContent = msg; $('err').hidden = false; if (id) $(id).focus(); };
+const fail = (msg, id) => { if (id) $(id).after($('err')); else $('send').before($('err')); $('err').textContent = msg; $('err').hidden = false; if (id) $(id).focus(); };
 
 $('form').onsubmit = async ev => {
   ev.preventDefault();
